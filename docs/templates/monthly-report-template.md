@@ -1,77 +1,96 @@
-# System Security Status Report
+# [System Name] Security Report
+System ID: [System ID]
 
-## [System Name and ID]
+**Risk Score: [Risk-Score]**
 
-## Executive Summary
+## Overview
+[System-Description]
 
-This report summarizes the security posture of the system based on current scan findings and Plan of Action & Milestones (POA&M) status.
+## Component Coverage Analysis
 
-### Key Metrics
-- Total Open POA&Ms: [Number]
-- Critical/High Findings: [Number]
-- Risk Level Trend: [Increasing/Stable/Decreasing]
+### Current Inventory Status
+- Scan Coverage: [Coverage Percentage]%
+- Total Components in Inventory: [Total Components]
+- Components Scanned: [Scanned Components]
 
-## Finding Analysis
-
-### Six Month Finding Trends
-
+### 6-Month Inventory Trending
 ```mermaid
 xychart-beta
-    title "Six Month Finding Trends"
-    x-axis [Aug, Sep, Oct, Nov, Dec, Jan]
-    y-axis "Number of Findings" 0 --> 100
-    bar [10, 15, 12, 8, 11, 14] "Critical"
-    bar [20, 25, 18, 22, 19, 21] "High"
-    bar [30, 28, 32, 25, 29, 27] "Medium"
-    bar [15, 12, 14, 18, 13, 16] "Low"
-    line [75, 80, 76, 73, 72, 78] "Total Findings"
+    title "Inventory Issues - 6 Month Trend"
+    x-axis [Month-Labels]
+    y-axis "Count" 0 --> 20
+    bar [Missing-Trend] "Missing Components"
+    bar [Unauthorized-Trend] "Unauthorized Components"
+    bar [Port-Discrepancy-Trend] "Port Discrepancies"
 ```
 
-### Trend Analysis
-- Month-over-month change in total findings: [X%]
-- Most frequent finding category: [Category]
-- Notable changes: [Details]
+### Missing Components
+Components in inventory but not found in scan:
+[Missing-Components]
 
-## Critical POA&M Items
+### Unauthorized Components
+Components found in scan but not in inventory:
+[Unauthorized-Components]
 
-### High-risk items requiring immediate attention:
-[POA&M-Items-Here]
+### Port Discrepancies
+Components with unauthorized open ports:
+[Port-Discrepancies]
 
-### Risk Assessment
+## Component Risk Analysis
 
-| Risk Level | Count |
-|------------|-------|
-| Critical   | [Number] |
-| High       | [Number] |
+### Most Vulnerable Components
+Components ranked by number of findings:
+[Vulnerable-Components]
 
-## Recent Scan Findings
+### Risk Density
+Findings per component:
+[Risk-Density]
 
-### Notable findings from latest security scan:
-[Scan-Findings-Here]
+### Service Distribution
+Services running per component:
+[Service-Distribution]
 
-### Affected Components
+### Port Exposure
+Open ports per component:
+[Port-Exposure]
 
-| Component | Finding Count |
-|-----------|---------------|
-[Component-Table-Here]
+## Vulnerability Analysis
 
-## Remediation Progress
+### Current Finding Distribution
+```mermaid
+pie
+    title "Current Finding Distribution"
+    "Critical" : [Critical-Count]
+    "High" : [High-Count]
+    "Medium" : [Medium-Count]
+    "Low" : [Low-Count]
+```
 
-### POA&M Status Summary
-- Recently Closed: [Number]
-- In Progress: [Number]
-- Pending Review: [Number]
-- Average Age of Open Items: [Days]
+### 6-Month Vulnerability Trending
+```mermaid
+xychart-beta
+    title "Unique Vulnerabilities - 6 Month Trend"
+    x-axis [Month-Labels]
+    y-axis "Count" 0 --> 100
+    bar [Vulnerability-Counts] "Unique Findings"
+    line [Baseline] "3-Month Baseline"
+    line [Threshold] "Threshold (+20%)"
+```
 
-### Priority Items for Next Month
-[Priority-Items-Here]
+### CISA KEV Findings
+Known Exploitable Vulnerabilities found:
+[KEV-Findings]
+
+## POA&M Analysis
+
+### Current POA&M Status
+- Open Items: [Open-POAMs]
+- Late Items: [Late-POAMs]
+- Average Time to Remediation: [Avg-Remediation-Time] days
+
+### Late POA&Ms
+[Late-POAMs-List]
 
 ---
-
-## Report Information
-- Generated: [Date]
-- Document Version: 1.0
-- Classification: For Official Use Only
-- System ID: [System-ID]
-- POA&M Reference: [POA&M-ID]
-- Scan Reference: [Scan-ID]
+Report generated: [Date]
+Report version: 1.0
