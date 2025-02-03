@@ -16,12 +16,12 @@ System ID: [System ID]
 ### 6-Month Inventory Trending
 ```mermaid
 xychart-beta
-    title "Inventory Issues - 6 Month Trend"
-    x-axis [Month-Labels]
-    y-axis "Count" 0 --> 20
-    bar [Missing-Trend] "Missing Components"
-    bar [Unauthorized-Trend] "Unauthorized Components"
-    bar [Port-Discrepancy-Trend] "Port Discrepancies"
+title Inventory Issues - 6 Month Trend
+x-axis ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"]
+y-axis Count 0 --> 20
+line "Missing Components" [5, 4, 3, 4, 3, 2]
+line "Unauthorized Components" [2, 2, 1, 3, 2, 2]
+line "Port Discrepancies" [8, 7, 6, 5, 4, 4]
 ```
 
 ### Missing Components
@@ -58,8 +58,7 @@ Open ports per component:
 
 ### Current Finding Distribution
 ```mermaid
-pie
-    title "Current Finding Distribution"
+pie title Current Finding Distribution
     "Critical" : [Critical-Count]
     "High" : [High-Count]
     "Medium" : [Medium-Count]
@@ -69,12 +68,12 @@ pie
 ### 6-Month Vulnerability Trending
 ```mermaid
 xychart-beta
-    title "Unique Vulnerabilities - 6 Month Trend"
-    x-axis [Month-Labels]
-    y-axis "Count" 0 --> 100
-    bar [Vulnerability-Counts] "Unique Findings"
-    line [Baseline] "3-Month Baseline"
-    line [Threshold] "Threshold (+20%)"
+title Unique Vulnerabilities - 6 Month Trend
+x-axis ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"] 
+y-axis Count 0 --> 100
+line "Unique Findings" [65, 70, 68, 75, 72, 85]
+line "3-Month Baseline" [71, 71, 71, 71, 71, 71]
+line "Threshold (+20%)" [85, 85, 85, 85, 85, 85]
 ```
 
 ### CISA KEV Findings
