@@ -116,8 +116,23 @@ properties. For the host they are its name, IP address, FQDN, NetBIOS name and M
 `is-scanned` set to `no`, or when it is a software entry (it has `software-name`) with no network
 identifier.
 
+**CISA KEV findings** are those that carry a `cisa-known-exploited` element, or have "CISA KEV" in
+the plugin name.
+
 **Port discrepancies** are reported only for inventory items that list their authorized ports as
 `port` properties.
+
+### Not Yet Checked Against a Current Scanner Export
+
+The scan handling was built from a real Nessus export from 2013, Tenable's published export
+documentation and plugin pages, and public sample files. It has not been run against an export from
+a current Nessus version. Two points in particular are unconfirmed:
+
+- How Nessus marks a finding that is in the CISA KEV catalog. Public sample files use a
+  `cisa-known-exploited` element holding a date, and the tool reads that, but none of those samples
+  is a real export.
+- Which CVSS version the `risk_factor` text follows. This only affects the "other ratings" shown
+  beside a severity, not the severity itself.
 
 ## Development Guide
 

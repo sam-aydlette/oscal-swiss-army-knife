@@ -226,3 +226,17 @@ def test_finding_without_scanner_rating_uses_cvss(tmp_path, capsys):
 </ReportItem></ReportHost></Report></NessusClientData_v2>""")
     assert main.main(["portscheck", str(scan)]) == 0
     assert "Severity: Critical (CVSS v3 9.8; CVSS v2 5.0 Medium, risk factor Medium)" in capsys.readouterr().out
+
+
+def test_kev_findings_by_element_or_name(tmp_path):
+    scan = tmp_path / "kev.xml"
+    scan.write_text("""<NessusClientData_v2><Report name="r"><ReportHost name="h1">
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="4" pluginID="1" pluginName="SMB RCE">
+<cisa-known-exploited>2022/05/03</cisa-known-exploited></ReportItem>
+<ReportItem port="80" svc_name="www" protocol="tcp" severity="3" pluginID="2" pluginName="Web flaw (CISA KEV)"/>
+<ReportItem port="22" svc_name="ssh" protocol="tcp" severity="1" pluginID="3" pluginName="Not in the catalog"/>
+</ReportHost></Report></NessusClientData_v2>""")
+    assert monthly_report.analyze_scan_findings(str(scan))["kev_findings"] == [
+        {"host": "h1", "finding": "SMB RCE", "added": "2022/05/03"},
+        {"host": "h1", "finding": "Web flaw (CISA KEV)", "added": ""},
+    ]

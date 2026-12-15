@@ -50,8 +50,10 @@ def analyze_scan_findings(scan_file: str) -> Dict[str, Any]:
         for finding in findings:
             severity_counts[finding["severity"]] += 1
         for finding in host["findings"]:
-            if "CISA KEV" in finding["name"]:
-                kev_findings.append({"host": host["name"], "finding": finding["name"]})
+            if finding["kev"] or "CISA KEV" in finding["name"]:
+                kev_findings.append({
+                    "host": host["name"], "finding": finding["name"], "added": finding["kev"],
+                })
 
     return {
         "hosts": scan["hosts"],
@@ -289,7 +291,9 @@ def generate_monthly_report(ssp_file: Dict[str, Any], scan_file_path: str, poam_
             "[Low-Count]": str(metrics['severity_counts'][1]),
 
             "[KEV-Findings]": _bullets(
-                [f"{item['finding']} on {item['host']}" for item in scan_findings['kev_findings']],
+                [f"{item['finding']} on {item['host']}"
+                 + (f" (added to KEV {item['added']})" if item['added'] else "")
+                 for item in scan_findings['kev_findings']],
                 "None found"),
 
             "[Open-POAMs]": str(len(poam_metrics["open_items"])),

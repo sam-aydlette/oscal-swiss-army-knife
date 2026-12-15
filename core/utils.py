@@ -201,6 +201,8 @@ def parse_scan(scan_file: str) -> Dict[str, Any]:
                 "service": item.get("svc_name", ""),
                 "description": item.findtext("description") or "",
                 "solution": item.findtext("solution") or "",
+                # Date the CVE was added to the CISA Known Exploited Vulnerabilities catalog
+                "kev": (item.findtext("cisa-known-exploited") or "").strip(),
             })
 
         hosts.append({
