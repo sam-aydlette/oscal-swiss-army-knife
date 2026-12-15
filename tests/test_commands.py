@@ -12,6 +12,7 @@ from commands.generate_poam import POAMGenerator
 TEMPLATES = Path(__file__).resolve().parent.parent / "docs" / "templates"
 SSP = str(TEMPLATES / "ifa_ssp_example.json")
 POAM = str(TEMPLATES / "ifa_poam_example.json")
+SSP_2 = str(TEMPLATES / "ssp_example_2.json")  # a second system: one server known only by asset-id
 EXAMPLE_SCAN = str(TEMPLATES / "scan_example.xml")
 # A real Nessus export from 2013, for an unrelated system
 SCAN = str(Path(__file__).resolve().parent / "fixtures" / "scan_2013_windows.xml")
@@ -247,3 +248,36 @@ def test_nessus_file_extension_is_accepted(tmp_path, capsys):
     scan.write_text(CRITICAL_SCAN)
     assert main.main(["portscheck", str(scan)]) == 0
     assert main.main(["portscheck", POAM]) == 1  # a JSON file is still rejected
+
+
+# --- a second SSP with a different shape ------------------------------------
+
+def test_second_ssp_item_known_only_by_asset_id(tmp_path):
+    inventory = monthly_report.analyze_inventory_components(load(SSP_2))
+    assert [(item["scannable"], sorted(item["identifiers"])) for item in inventory] == [
+        (True, ["asset-id-logging-server", "c9c32657-a0eb-4cf2-b5c1-20928983063c"]),
+    ]
+
+    # Not in the example scan: reported missing, and both scanned hosts are unauthorized
+    metrics = monthly_report.calculate_metrics(inventory, monthly_report.analyze_scan_findings(EXAMPLE_SCAN))
+    assert metrics["coverage"]["percentage"] == 0
+    assert len(metrics["missing"]) == 1
+    assert metrics["unauthorized"] == ["172.1.2.3", "172.1.2.9"]
+
+    # Found when a scanned host carries its asset-id as its name
+    scan = tmp_path / "logging.xml"
+    scan.write_text("""<NessusClientData_v2><Report name="r">
+<ReportHost name="ASSET-ID-LOGGING-SERVER"><HostProperties><tag name="host-ip">10.0.0.7</tag></HostProperties>
+<ReportItem port="514" svc_name="syslog" protocol="udp" severity="0" pluginID="1" pluginName="Syslog"/>
+</ReportHost></Report></NessusClientData_v2>""")
+    metrics = monthly_report.calculate_metrics(inventory, monthly_report.analyze_scan_findings(str(scan)))
+    assert metrics["coverage"]["percentage"] == 100
+    assert metrics["missing"] == [] and metrics["unauthorized"] == []
+
+
+def test_monthly_report_with_second_ssp(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main.main(["monthly-report", "--ssp", SSP_2, "--poam", POAM, "--scan", EXAMPLE_SCAN]) == 0
+    report = next((tmp_path / "reports").glob("monthly_report_*.md")).read_text()
+    assert report.startswith("# Enterprise Logging and Auditing System Security Plan Security Report")
+    assert "- The logging server. (c9c32657-a0eb-4cf2-b5c1-20928983063c)" in report

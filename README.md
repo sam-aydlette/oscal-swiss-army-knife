@@ -59,6 +59,9 @@ The SSP and POA&M are the NIST OSCAL "IFA GoodRead" examples. `scan_example.xml`
 scan of that system in the Nessus v2 export layout, not the output of a real scan. A real export, from
 an unrelated system, is kept in `tests/fixtures/` for the tests.
 
+`ssp_example_2.json` is a second SSP, for a different system, whose one inventory item is identified
+only by an asset-id. It is there to try the tool on an SSP with a different shape.
+
 `generate-poam` prints the items; it does not change the POA&M file. `monthly-report` writes
 `reports/monthly_report_YYYYMM.md` in the current directory.
 
