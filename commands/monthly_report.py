@@ -1,185 +1,130 @@
-from datetime import datetime, timedelta
-import xml.etree.ElementTree as ET
-from typing import Dict, Any, List, Set, Tuple
-from pathlib import Path
 import logging
 from collections import defaultdict
-import statistics
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-def analyze_inventory_components(ssp_file: Dict[str, Any]) -> Dict[str, Any]:
-    """Extract and analyze component information from SSP"""
-    inventory = {
-        "components": {},
-        "total_count": 0,
-        "authorized_ports": defaultdict(set)
-    }
-    
-    try:
-        items = ssp_file["system-security-plan"]["system-implementation"].get("inventory-items", [])
-        
-        for item in items:
-            component_id = item.get("uuid", "")
-            description = item.get("description", "")
-            
-            # Get component properties
-            props = item.get("props", [])
-            ports = set()
-            services = set()
-            
-            for prop in props:
-                if prop.get("name") == "port":
-                    ports.add(prop.get("value"))
-                elif prop.get("name") == "service":
-                    services.add(prop.get("value"))
-            
-            inventory["components"][component_id] = {
-                "description": description,
-                "authorized_ports": ports,
-                "services": services
-            }
-            
-            inventory["authorized_ports"][component_id] = ports
-            
-        inventory["total_count"] = len(inventory["components"])
-        
-    except Exception as e:
-        logging.error(f"Error analyzing inventory: {str(e)}")
-        
-    return inventory
+from core.utils import (
+    inventory_identifiers,
+    is_scannable,
+    now,
+    parse_datetime,
+    parse_scan,
+    remediation_days,
+)
+
+TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "docs" / "templates" / "monthly-report-template.md"
+
+
+def analyze_inventory_components(ssp_file: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Extract inventory items from the SSP with what is needed to match them to a scan"""
+    items = ssp_file["system-security-plan"].get("system-implementation", {}).get("inventory-items", [])
+
+    return [
+        {
+            "uuid": item.get("uuid", ""),
+            "description": item.get("description", ""),
+            "identifiers": inventory_identifiers(item),
+            "scannable": is_scannable(item),
+            "authorized_ports": {
+                prop.get("value") for prop in item.get("props", []) if prop.get("name") == "port"
+            },
+        }
+        for item in items
+    ]
+
 
 def analyze_scan_findings(scan_file: str) -> Dict[str, Any]:
-    """Analyze findings from Nessus scan file"""
-    findings = {
-        "severity_counts": defaultdict(int),
-        "components": defaultdict(list),
-        "ports": defaultdict(set),
-        "services": defaultdict(set),
-        "kev_findings": [],
-        "scanned_hosts": set()
-    }
-    
-    try:
-        tree = ET.parse(scan_file)
-        root = tree.getroot()
-        
-        for host in root.findall(".//ReportHost"):
-            hostname = host.get("name")
-            findings["scanned_hosts"].add(hostname)
-            
-            for item in host.findall("ReportItem"):
-                severity = int(item.get("severity", "0"))
-                plugin_name = item.get("pluginName", "")
-                port = item.get("port", "")
-                svc_name = item.get("svc_name", "")
-                
-                # Track findings
-                if severity > 0:
-                    findings["severity_counts"][severity] += 1
-                    findings["components"][hostname].append({
-                        "severity": severity,
-                        "name": plugin_name
-                    })
-                
-                # Track ports and services
-                if port:
-                    findings["ports"][hostname].add(port)
-                if svc_name:
-                    findings["services"][hostname].add(svc_name)
-                
-                # Check for KEV findings
-                if "CISA KEV" in plugin_name:
-                    findings["kev_findings"].append({
-                        "host": hostname,
-                        "finding": plugin_name
-                    })
-                    
-    except Exception as e:
-        logging.error(f"Error analyzing scan file: {str(e)}")
-        
-    return findings
+    """Summarize a Nessus scan file. Raises if the file cannot be read."""
+    scan = parse_scan(scan_file)
+    severity_counts = defaultdict(int)
+    kev_findings = []
 
-def calculate_metrics(inventory: Dict[str, Any], scan_findings: Dict[str, Any]) -> Dict[str, Any]:
-    """Calculate combined metrics from inventory and scan data"""
-    metrics = {
-        "coverage": {},
-        "missing": [],
-        "unauthorized": [],
-        "port_discrepancies": [],
-        "risk_density": {},
-        "service_distribution": {},
-        "port_exposure": {},
-        "severity_counts": scan_findings["severity_counts"]
+    for host in scan["hosts"]:
+        findings = [f for f in host["findings"] if f["severity"] > 0]
+        host["finding_count"] = len(findings)
+        # Port 0 is used for host-level findings, not an open port
+        host["ports"] = {f["port"] for f in host["findings"] if f["port"] and f["port"] != "0"}
+        host["services"] = {f["service"] for f in host["findings"] if f["service"]}
+
+        for finding in findings:
+            severity_counts[finding["severity"]] += 1
+        for finding in host["findings"]:
+            if "CISA KEV" in finding["name"]:
+                kev_findings.append({"host": host["name"], "finding": finding["name"]})
+
+    return {
+        "hosts": scan["hosts"],
+        "severity_counts": severity_counts,
+        "kev_findings": kev_findings,
     }
-    
-    # Calculate coverage
-    total_inventory = inventory["total_count"]
-    scanned_count = len(scan_findings["scanned_hosts"])
-    metrics["coverage"] = {
-        "percentage": (scanned_count / total_inventory * 100) if total_inventory > 0 else 0,
-        "total_components": total_inventory,
-        "scanned_components": scanned_count
+
+
+def calculate_metrics(inventory: List[Dict[str, Any]], scan_findings: Dict[str, Any]) -> Dict[str, Any]:
+    """Compare the inventory with the scan"""
+    hosts = scan_findings["hosts"]
+    scannable = [item for item in inventory if item["scannable"]]
+
+    found, missing, port_discrepancies = [], [], []
+    matched_hosts = set()
+
+    for item in inventory:
+        item_hosts = [host for host in hosts if item["identifiers"] & host["identifiers"]]
+        matched_hosts.update(host["name"] for host in item_hosts)
+
+        if item_hosts:
+            found.append(item)
+        elif item["scannable"]:
+            missing.append(item)
+
+        # Only checked for items that list their authorized ports
+        if item["authorized_ports"]:
+            for host in item_hosts:
+                unauthorized_ports = host["ports"] - item["authorized_ports"]
+                if unauthorized_ports:
+                    port_discrepancies.append({
+                        "host": host["name"],
+                        "unauthorized_ports": sorted(unauthorized_ports, key=_port_number),
+                    })
+
+    # Items found in the scan count as scannable, whatever the inventory says
+    total = len({item["uuid"] for item in scannable} | {item["uuid"] for item in found})
+
+    return {
+        "coverage": {
+            "percentage": (len(found) / total * 100) if total else 0,
+            "total_components": total,
+            "scanned_components": len(found),
+            "scanned_hosts": len(hosts),
+        },
+        "missing": missing,
+        "not_scannable": [item for item in inventory if not item["scannable"] and item not in found],
+        "unauthorized": [host["name"] for host in hosts if host["name"] not in matched_hosts],
+        "port_discrepancies": port_discrepancies,
+        "severity_counts": scan_findings["severity_counts"],
     }
-    
-    # Find missing and unauthorized components
-    inventory_ids = set(inventory["components"].keys())
-    scanned_hosts = scan_findings["scanned_hosts"]
-    
-    metrics["missing"] = [
-        {"id": comp_id, "description": inventory["components"][comp_id]["description"]}
-        for comp_id in inventory_ids if comp_id not in scanned_hosts
-    ]
-    
-    metrics["unauthorized"] = [
-        host for host in scanned_hosts if host not in inventory_ids
-    ]
-    
-    # Calculate port discrepancies
-    for host, ports in scan_findings["ports"].items():
-        if host in inventory["authorized_ports"]:
-            unauthorized_ports = ports - inventory["authorized_ports"][host]
-            if unauthorized_ports:
-                metrics["port_discrepancies"].append({
-                    "host": host,
-                    "unauthorized_ports": list(unauthorized_ports)
-                })
-    
-    # Calculate risk density
-    for host, findings in scan_findings["components"].items():
-        metrics["risk_density"][host] = len(findings)
-    
-    # Calculate service distribution
-    metrics["service_distribution"] = {
-        host: list(services) for host, services in scan_findings["services"].items()
-    }
-    
-    # Calculate port exposure
-    metrics["port_exposure"] = {
-        host: len(ports) for host, ports in scan_findings["ports"].items()
-    }
-    
-    return metrics
+
+
+def _port_number(port: str) -> int:
+    return int(port) if port.isdigit() else 0
+
 
 def calculate_risk_score(metrics: Dict[str, Any]) -> Tuple[str, str]:
     """Calculate overall risk score based on multiple factors"""
     concerns = []
-    
-    # Check component coverage
+
     if metrics['coverage']['percentage'] < 90:
         concerns.append("Low scan coverage")
-    
-    # Check unauthorized components
+
     if len(metrics['unauthorized']) > 0:
         concerns.append("Unauthorized components detected")
-    
-    # Check critical findings
-    if metrics['severity_counts'][3] > 0:
-        concerns.append("Critical findings present")
-    
-    # Check late POA&Ms
+
+    if metrics['severity_counts'][4] > 0 or metrics['severity_counts'][3] > 0:
+        concerns.append("Critical or High findings present")
+
     if len(metrics['port_discrepancies']) > 3:
         concerns.append("Multiple port discrepancies")
-        
-    # Determine score
+
     if len(concerns) == 0:
         return "Satisfactory", "No major concerns identified"
     elif len(concerns) <= 2:
@@ -187,192 +132,201 @@ def calculate_risk_score(metrics: Dict[str, Any]) -> Tuple[str, str]:
     else:
         return "Major Concern", f"Multiple issues: {', '.join(concerns)}"
 
-def get_historical_data() -> Dict[str, List[int]]:
-    """
-    TODO: Replace with actual historical data collection
-    This should query a database or parse historical reports
-    """
-    return {
-        "months": ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"],
-        "missing": [5, 4, 3, 4, 3, 2],
-        "unauthorized": [2, 2, 1, 3, 2, 2],
-        "port_discrepancies": [8, 7, 6, 5, 4, 4],
-        "unique_vulns": [65, 70, 68, 75, 72, 85]
-    }
 
-def calculate_baseline_and_threshold(history: List[int]) -> Tuple[float, float]:
-    """Calculate 3-month baseline and 20% threshold"""
-    recent_3_months = history[-4:-1]  # Exclude current month
-    baseline = statistics.mean(recent_3_months)
-    threshold = baseline * 1.2
-    return baseline, threshold
+def _risk_level(risk: Dict[str, Any]) -> Optional[str]:
+    """Risk level of an OSCAL risk, taken from its impact"""
+    for characterization in risk.get("characterizations", []):
+        for facet in characterization.get("facets", []):
+            if facet.get("name") == "impact":
+                return facet.get("value")
+    return None
 
-def analyze_poams(poam_file: Dict[str, Any]) -> Dict[str, Any]:
-    """Enhanced POA&M analysis including timing metrics"""
-    poam_data = {
-        "open_items": [],
-        "late_items": [],
-        "completion_times": [],
-        "average_time": 0
-    }
-    
-    try:
-        poam_items = poam_file["plan-of-action-and-milestones"].get("poam-items", [])
-        now = datetime.now()
-        
-        for item in poam_items:
-            title = item.get("title", "")
-            status = item.get("status", "open")
-            
-            if status == "open":
-                poam_data["open_items"].append(title)
-                
-                # Check if POA&M is late
-                if "deadline" in item:
-                    deadline = datetime.fromisoformat(item["deadline"].replace('Z', '+00:00'))
-                    if deadline < now:
-                        days_late = (now - deadline).days
-                        poam_data["late_items"].append({
-                            "title": title,
-                            "days_late": days_late
-                        })
-            
-            # Calculate completion time for closed items
-            elif status == "completed" and "created" in item and "completion-date" in item:
-                start = datetime.fromisoformat(item["created"].replace('Z', '+00:00'))
-                end = datetime.fromisoformat(item["completion-date"].replace('Z', '+00:00'))
-                days_to_complete = (end - start).days
-                poam_data["completion_times"].append(days_to_complete)
-        
-        # Calculate average remediation time
-        if poam_data["completion_times"]:
-            poam_data["average_time"] = sum(poam_data["completion_times"]) / len(poam_data["completion_times"])
-            
-    except Exception as e:
-        logging.error(f"Error analyzing POA&Ms: {str(e)}")
-        
-    return poam_data
+
+def analyze_poams(poam_file: Dict[str, Any], today: Optional[datetime] = None) -> Dict[str, Any]:
+    """
+    Work out which POA&M items are open and which are late.
+
+    A POA&M item has no status or dates of its own; they come from the risks
+    and observations it links to. The detection date is the earliest
+    ``collected`` date of its observations. The deadline is the deadline on
+    its risk, or else the detection date plus the days allowed for the risk
+    level. Items whose risks are all closed are left out.
+    """
+    today = today or now()
+    poam = poam_file["plan-of-action-and-milestones"]
+    risks = {risk.get("uuid"): risk for risk in poam.get("risks", [])}
+    observations = {obs.get("uuid"): obs for obs in poam.get("observations", [])}
+
+    result = {"open_items": [], "late_items": [], "deviation_items": []}
+
+    for item in poam.get("poam-items", []):
+        observation_ids = {ref.get("observation-uuid") for ref in item.get("related-observations", [])}
+
+        item_risks = [
+            risks[ref.get("risk-uuid")]
+            for ref in item.get("related-risks", [])
+            if ref.get("risk-uuid") in risks
+        ]
+        if not item_risks:
+            # The risk link does not resolve; use risks that share an observation
+            item_risks = [
+                risk for risk in risks.values()
+                if observation_ids & {ref.get("observation-uuid") for ref in risk.get("related-observations", [])}
+            ]
+
+        open_risks = [risk for risk in item_risks if risk.get("status") != "closed"]
+        if item_risks and not open_risks:
+            continue
+
+        for risk in open_risks:
+            observation_ids |= {ref.get("observation-uuid") for ref in risk.get("related-observations", [])}
+        collected = [
+            parse_datetime(observations[obs_id]["collected"])
+            for obs_id in observation_ids
+            if obs_id in observations and observations[obs_id].get("collected")
+        ]
+        detected = min(collected) if collected else None
+
+        deadlines = [parse_datetime(risk["deadline"]) for risk in open_risks if risk.get("deadline")]
+        deadline = min(deadlines) if deadlines else None
+        if deadline is None and detected is not None:
+            days = [remediation_days(_risk_level(risk)) for risk in open_risks]
+            days = [d for d in days if d is not None]
+            if days:
+                deadline = detected + timedelta(days=min(days))
+
+        entry = {
+            "title": item.get("title", ""),
+            "detected": detected,
+            "age_days": (today - detected).days if detected else None,
+            "deadline": deadline,
+        }
+        result["open_items"].append(entry)
+
+        # A risk with an approved deviation is still open, but is not counted as late
+        if open_risks and all(risk.get("status") == "deviation-approved" for risk in open_risks):
+            result["deviation_items"].append(entry)
+        elif deadline is not None and deadline < today:
+            result["late_items"].append({**entry, "days_late": (today - deadline).days})
+
+    return result
+
+
+def _age_text(entry: Dict[str, Any]) -> str:
+    if entry["age_days"] is None:
+        return "detection date unknown"
+    return f"open {entry['age_days']} days, detected {entry['detected'].date().isoformat()}"
+
+
+def _bullets(lines: List[str], empty: str) -> str:
+    return "\n".join(f"- {line}" for line in lines) or empty
+
 
 def generate_monthly_report(ssp_file: Dict[str, Any], scan_file_path: str, poam_file: Dict[str, Any]) -> None:
-    """Generate enhanced monthly security report"""
+    """Generate monthly security report"""
     try:
-        # Get template
-        template_path = Path("docs/templates/monthly-report-template.md")
-        if not template_path.exists():
-            raise FileNotFoundError("Report template not found")
-            
-        template_content = template_path.read_text()
-        
+        if not TEMPLATE_PATH.exists():
+            raise FileNotFoundError(f"Report template not found: {TEMPLATE_PATH}")
+
+        template_content = TEMPLATE_PATH.read_text()
+
         # Get system information
-        system_name = ssp_file["system-security-plan"]["metadata"].get("title", "Unknown System")
-        system_id = ssp_file["system-security-plan"]["system-characteristics"]["system-ids"][0].get("id", "Unknown ID")
-        system_desc = ssp_file["system-security-plan"]["system-characteristics"].get("description", "No description available")
-        
+        ssp = ssp_file["system-security-plan"]
+        characteristics = ssp.get("system-characteristics", {})
+        system_name = ssp.get("metadata", {}).get("title", "Unknown System")
+        system_ids = characteristics.get("system-ids") or [{}]
+        system_id = system_ids[0].get("id", "Unknown ID")
+        system_desc = characteristics.get("description", "No description available")
+
         # Analyze current state
         inventory = analyze_inventory_components(ssp_file)
         scan_findings = analyze_scan_findings(scan_file_path)
         metrics = calculate_metrics(inventory, scan_findings)
         poam_metrics = analyze_poams(poam_file)
-        
-        # Get historical data
-        history = get_historical_data()
-        baseline, threshold = calculate_baseline_and_threshold(history["unique_vulns"])
-        
-        # Calculate risk score
+
         risk_score, risk_reason = calculate_risk_score(metrics)
-        
-        # Prepare report sections
+
+        hosts = scan_findings["hosts"]
+        by_findings = sorted(hosts, key=lambda host: host["finding_count"], reverse=True)
+        by_age = sorted(
+            poam_metrics["open_items"],
+            key=lambda entry: entry["age_days"] if entry["age_days"] is not None else -1,
+            reverse=True,
+        )
+
         replacements = {
             "[System Name]": system_name,
             "[System ID]": system_id,
             "[System-Description]": system_desc,
             "[Risk-Score]": f"{risk_score} - {risk_reason}",
-            
+
             "[Coverage Percentage]": f"{metrics['coverage']['percentage']:.1f}",
             "[Total Components]": str(metrics['coverage']['total_components']),
             "[Scanned Components]": str(metrics['coverage']['scanned_components']),
-            
-            "[Month-Labels]": str(history["months"]),
-            "[Missing-Trend]": str(history["missing"]),
-            "[Unauthorized-Trend]": str(history["unauthorized"]),
-            "[Port-Discrepancy-Trend]": str(history["port_discrepancies"]),
-            
-            "[Missing-Components]": "\n".join([
-                f"- {item['description']} ({item['id']})" 
-                for item in metrics['missing']
-            ]) or "None",
-            
-            "[Unauthorized-Components]": "\n".join([
-                f"- {component}" for component in metrics['unauthorized']
-            ]) or "None",
-            
-            "[Port-Discrepancies]": "\n".join([
-                f"- {item['host']}: {', '.join(map(str, item['unauthorized_ports']))}"
-                for item in metrics['port_discrepancies']
-            ]) or "None",
-            
-            "[Vulnerable-Components]": "\n".join([
-                f"- {host}: {count} findings"
-                for host, count in sorted(
-                    metrics['risk_density'].items(), 
-                    key=lambda x: x[1], 
-                    reverse=True
-                )[:5]
-            ]),
-            
-            "[Risk-Density]": "\n".join([
-                f"- {host}: {count} findings/component"
-                for host, count in metrics['risk_density'].items()
-            ]),
-            
-            "[Service-Distribution]": "\n".join([
-                f"- {host}: {', '.join(services)}"
-                for host, services in metrics['service_distribution'].items()
-            ]),
-            
-            "[Port-Exposure]": "\n".join([
-                f"- {host}: {count} open ports"
-                for host, count in metrics['port_exposure'].items()
-            ]),
-            
-            "[Critical-Count]": str(metrics['severity_counts'][3]),
-            "[High-Count]": str(metrics['severity_counts'][2]),
-            "[Medium-Count]": str(metrics['severity_counts'][1]),
-            "[Low-Count]": str(metrics['severity_counts'][0]),
-            
-            "[Vulnerability-Counts]": str(history["unique_vulns"]),
-            "[Baseline]": str([baseline] * len(history["months"])),
-            "[Threshold]": str([threshold] * len(history["months"])),
-            
-            "[KEV-Findings]": "\n".join([
-                f"- {item['finding']} on {item['host']}"
-                for item in scan_findings['kev_findings']
-            ]) or "None found",
-            
+            "[Scanned Hosts]": str(metrics['coverage']['scanned_hosts']),
+
+            "[Missing-Components]": _bullets(
+                [f"{item['description']} ({item['uuid']})" for item in metrics['missing']], "None"),
+            "[Not-Scannable]": _bullets(
+                [f"{item['description']} ({item['uuid']})" for item in metrics['not_scannable']], "None"),
+            "[Unauthorized-Components]": _bullets(metrics['unauthorized'], "None"),
+            "[Port-Discrepancies]": _bullets(
+                [f"{item['host']}: {', '.join(item['unauthorized_ports'])}"
+                 for item in metrics['port_discrepancies']], "None"),
+
+            "[Vulnerable-Components]": _bullets(
+                [f"{host['name']}: {host['finding_count']} findings"
+                 for host in by_findings[:5] if host["finding_count"]], "None"),
+            "[Service-Distribution]": _bullets(
+                [f"{host['name']}: {', '.join(sorted(host['services']))}"
+                 for host in hosts if host["services"]], "None"),
+            "[Port-Exposure]": _bullets(
+                [f"{host['name']}: {len(host['ports'])} open ports" for host in hosts], "None"),
+
+            "[Critical-Count]": str(metrics['severity_counts'][4]),
+            "[High-Count]": str(metrics['severity_counts'][3]),
+            "[Medium-Count]": str(metrics['severity_counts'][2]),
+            "[Low-Count]": str(metrics['severity_counts'][1]),
+
+            "[KEV-Findings]": _bullets(
+                [f"{item['finding']} on {item['host']}" for item in scan_findings['kev_findings']],
+                "None found"),
+
             "[Open-POAMs]": str(len(poam_metrics["open_items"])),
             "[Late-POAMs]": str(len(poam_metrics["late_items"])),
-            "[Avg-Remediation-Time]": f"{poam_metrics['average_time']:.1f}",
-            
-            "[Late-POAMs-List]": "\n".join([
-                f"- {item['title']} ({item['days_late']} days late)"
-                for item in poam_metrics["late_items"]
-            ]) or "No late POA&Ms",
-            
+            "[Deviation-POAMs]": str(len(poam_metrics["deviation_items"])),
+
+            "[Late-POAMs-List]": _bullets(
+                [f"{item['title']} ({item['days_late']} days late, "
+                 f"deadline {item['deadline'].date().isoformat()}, {_age_text(item)})"
+                 for item in poam_metrics["late_items"]], "No late POA&Ms"),
+            "[Open-POAMs-List]": _bullets(
+                [f"{item['title']} ({_age_text(item)})" for item in by_age], "No open POA&Ms"),
+            "[Deviation-POAMs-List]": _bullets(
+                [f"{item['title']} ({_age_text(item)})" for item in poam_metrics["deviation_items"]],
+                "None"),
+
             "[Date]": datetime.now().strftime("%B %d, %Y"),
         }
-        
-        # Generate report content
-        report_content = template_content
-        for placeholder, content in replacements.items():
-            report_content = report_content.replace(placeholder, str(content))
-        
+
+        # Fill the template in one pass, so text from the input files is never treated as a placeholder
+        parts = template_content.split("[")
+        report_content = parts[0]
+        for part in parts[1:]:
+            name, closed, rest = part.partition("]")
+            placeholder = f"[{name}]"
+            if closed and placeholder in replacements:
+                report_content += replacements[placeholder] + rest
+            else:
+                report_content += "[" + part
+
         # Save report
         output_path = Path("reports") / f"monthly_report_{datetime.now().strftime('%Y%m')}.md"
         output_path.parent.mkdir(exist_ok=True)
         output_path.write_text(report_content)
-        
+
         print(f"Monthly report generated: {output_path}")
-        
+
     except Exception as e:
         logging.error(f"Error generating monthly report: {str(e)}")
         raise

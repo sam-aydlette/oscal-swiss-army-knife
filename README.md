@@ -4,77 +4,120 @@ A command-line interface (CLI) tool for analyzing and manipulating OSCAL (Open S
 
 ## Prerequisites
 
-- Python 3.x
+- Python 3.9 or later
 - Git
+
+The tool itself uses only the Python standard library. `pytest` is needed only to run the tests.
 
 ## Installation
 
-1. Create and activate a virtual environment:
+```bash
+git clone https://github.com/path/to/repo
+cd oscal-swiss-army-knife
+```
+
+To run the tests:
+
 ```bash
 python -m venv env
 source env/bin/activate  # On Unix/macOS
 env\Scripts\activate     # On Windows
-```
-
-2. Clone the repository:
-```bash
-git clone https://github.com/path/to/repo
-```
-
-3. Install dependencies:
-```bash
 pip install -r requirements.txt
+python -m pytest
 ```
 
 ## Usage
 
-The tool provides various commands for working with OSCAL files and security scan data. 
-
-Basic command syntax:
 ```bash
 python main.py <command> [options]
 ```
-
-### Command Types
-
-The tool supports two types of commands:
-
-1. Single-file commands
-   - Take one input file
-   - Can use either named argument or positional argument
-   - Example: `python main.py roles --ssp file.json`
-   - Alternative: `python main.py roles file.json`
-
-2. Multi-file commands
-   - Take multiple input files
-   - Must use named arguments
-   - Example: `python main.py generate-poam --poam poam.json --scan results.xml`
 
 ### Available Commands
 
 | Command | Description | Required Files |
 |---------|-------------|----------------|
-| `roles` | Lists system roles and responsibilities | SSP (.json) |
-| `components` | Lists system inventory components | SSP (.json) |
-| `poams` | Lists open Plan of Action & Milestones items | POA&M (.json) |
-| `activities` | Lists 3PAO assessment activities | SAP (.json) |
-| `security-levels` | Analyzes security impact levels | SSP (.json) |
-| `user-privileges` | Lists user roles and privileges | SSP (.json) |
-| `implemented-controls` | Analyzes security controls | SSP (.json) |
-| `portscheck` | Analyzes open ports from scan | Scan (.xml) |
-| `visualize-components` | Generates component visualization | SSP (.json) |
-| `generate-poam` | Creates POA&M from scan findings | POA&M (.json), Scan (.xml) |
-| `monthly-report` | Creates a monthly report with insights from SSP, POA&M, Inventory and scan data | SSP (.json), POA&M (.json), Inventory (.json), Scan (.xml) |
+| `portscheck` | Summarizes hosts, open ports and findings in a scan | Scan (.xml) |
+| `generate-poam` | Lists the POA&M items a scan's findings call for, with deadlines | POA&M (.json), Scan (.xml) |
+| `monthly-report` | Writes a monthly report comparing the SSP inventory, the POA&M and a scan | SSP (.json), POA&M (.json), Scan (.xml) |
+
+Examples:
+
+```bash
+python main.py portscheck --scan results.xml      # or: python main.py portscheck results.xml
+python main.py generate-poam --poam poam.json --scan results.xml
+python main.py monthly-report --ssp ssp.json --poam poam.json --scan results.xml
+```
+
+The files in `docs/templates/` are a matching set for trying the commands:
+
+```bash
+python main.py monthly-report --ssp docs/templates/ifa_ssp_example.json \
+    --poam docs/templates/ifa_poam_example.json --scan docs/templates/scan_example.xml
+```
+
+The SSP and POA&M are the NIST OSCAL "IFA GoodRead" examples. `scan_example.xml` is a hand-written
+scan of that system in the Nessus v2 export layout, not the output of a real scan. A real export, from
+an unrelated system, is kept in `tests/fixtures/` for the tests.
+
+`generate-poam` prints the items; it does not change the POA&M file. `monthly-report` writes
+`reports/monthly_report_YYYYMM.md` in the current directory.
+
+The exit code is 0 on success and 1 on any error.
 
 ### Options
 
 - `--debug`: Enable debug logging
-- File-specific options:
-  - `--ssp`: Path to System Security Plan file
-  - `--poam`: Path to POA&M file
-  - `--sap`: Path to Security Assessment Plan file
-  - `--scan`: Path to scan results file
-  - `--inv`: Path to Inventory file
+- `--ssp`: Path to System Security Plan file (OSCAL JSON)
+- `--poam`: Path to POA&M file (OSCAL JSON)
+- `--scan`: Path to scan results file (Nessus v2 XML)
+
+### Rules the Tool Applies
+
+These rules are defined once, in `core/utils.py`, and every command uses them.
+
+**Severity follows a fixed order of precedence.** Each finding's severity comes from the first of
+these that it has:
+
+1. The scanner's rating: the `severity` number Nessus recorded (0 Info, 1 Low, 2 Medium, 3 High,
+   4 Critical).
+2. The CVSS v3 base score (0.1-3.9 Low, 4.0-6.9 Medium, 7.0-8.9 High, 9.0-10.0 Critical).
+3. The CVSS v2 base score (0.1-3.9 Low, 4.0-6.9 Medium, 7.0-9.9 High, 10.0 Critical).
+4. Anything else: the plugin's `risk_factor` text.
+
+Counts, risk levels and deadlines all follow that severity. When a finding's other ratings disagree
+with the one used, the output shows them beside it in the same order, for example
+`High (scanner; CVSS v3 7.5 High, CVSS v2 5.0 Medium, risk factor Medium)`. When the scanner gave no
+rating, the source used is always named, for example `High (CVSS v3 7.5)`.
+
+**Deadlines count from the detection date.**
+
+| Risk level | Scanner severity | Days to remediate |
+|------------|------------------|-------------------|
+| Critical | 4 | 15 |
+| High | 3 | 30 |
+| Moderate | 2 | 90 |
+| Low | 1 | 180 |
+
+For a finding in a scan, the detection date is the date the host was scanned. For an existing POA&M
+item, it is the earliest `collected` date of the observations the item links to.
+
+**Open and late POA&M items.** An OSCAL POA&M item has no status or dates of its own, so they are read
+from the risks it links to. An item is open unless all of its risks are `closed`. It is late when
+today is past its deadline: the `deadline` on its risk, or, if there is none, the detection date plus
+the days allowed for the risk's `impact`. A risk with status `deviation-approved` is still open, but
+is listed separately and not counted as late.
+
+**Matching scanned hosts to the inventory.** A scanned host matches an SSP inventory item when they
+share any identifier, ignoring case. For the inventory item these are its UUID and its `asset-id`,
+`ipv4-address`, `ipv6-address`, `fqdn`, `hostname`, `netbios-name`, `mac-address` and `uri`
+properties. For the host they are its name, IP address, FQDN, NetBIOS name and MAC address.
+
+**Not scannable.** An inventory item is left out of scan coverage when it has the property
+`is-scanned` set to `no`, or when it is a software entry (it has `software-name`) with no network
+identifier.
+
+**Port discrepancies** are reported only for inventory items that list their authorized ports as
+`port` properties.
 
 ## Development Guide
 
@@ -141,7 +184,8 @@ new_command.add_file_requirement(
     FileRequirement(
         name="ssp",           # CLI argument name
         help_text="Path to the SSP file (.json)",
-        file_type="json"      # 'json' or 'xml'
+        file_type="json",     # 'json' or 'xml'
+        oscal_type="ssp"      # optional: reject files that are not this OSCAL document
     )
 )
 
@@ -214,7 +258,8 @@ FileRequirement(
     name="argname",     # CLI argument name without --
     help_text="Text shown in --help",
     file_type="json",   # Either 'json' or 'xml'
-    required=True       # Whether the file is required
+    required=True,      # Whether the file is required
+    oscal_type=None     # 'ssp' or 'poam' to require that OSCAL document type
 )
 ```
 
