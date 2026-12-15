@@ -36,9 +36,9 @@ python main.py <command> [options]
 
 | Command | Description | Required Files |
 |---------|-------------|----------------|
-| `portscheck` | Summarizes hosts, open ports and findings in a scan | Scan (.xml) |
-| `generate-poam` | Lists the POA&M items a scan's findings call for, with deadlines | POA&M (.json), Scan (.xml) |
-| `monthly-report` | Writes a monthly report comparing the SSP inventory, the POA&M and a scan | SSP (.json), POA&M (.json), Scan (.xml) |
+| `portscheck` | Summarizes hosts, open ports and findings in a scan | Scan (.nessus or .xml) |
+| `generate-poam` | Lists the POA&M items a scan's findings call for, with deadlines | POA&M (.json), Scan (.nessus or .xml) |
+| `monthly-report` | Writes a monthly report comparing the SSP inventory, the POA&M and a scan | SSP (.json), POA&M (.json), Scan (.nessus or .xml) |
 
 Examples:
 
@@ -69,7 +69,7 @@ The exit code is 0 on success and 1 on any error.
 - `--debug`: Enable debug logging
 - `--ssp`: Path to System Security Plan file (OSCAL JSON)
 - `--poam`: Path to POA&M file (OSCAL JSON)
-- `--scan`: Path to scan results file (Nessus v2 XML)
+- `--scan`: Path to scan results file (Nessus v2 export, `.nessus` or `.xml`)
 
 ### Rules the Tool Applies
 

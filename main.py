@@ -26,8 +26,8 @@ class FileRequirement:
             
         if self.file_type == 'json' and path.suffix.lower() not in ['.json', '.oscal']:
             raise ValueError(f"Invalid file type for {self.name}. Expected JSON file (.json)")
-        elif self.file_type == 'xml' and path.suffix.lower() != '.xml':
-            raise ValueError(f"Invalid file type for {self.name}. Expected XML file (.xml)")
+        elif self.file_type == 'xml' and path.suffix.lower() not in ['.xml', '.nessus']:
+            raise ValueError(f"Invalid file type for {self.name}. Expected a scan file (.nessus or .xml)")
 
 class Command:
     """Base class for all commands"""
@@ -173,7 +173,7 @@ def setup_registry() -> CommandRegistry:
     # Register single-file commands
     portscheck_command = Command("portscheck", portscheck.portscheck, "Analyze ports from scan results")
     portscheck_command.add_file_requirement(
-        FileRequirement("scan", "Path to the scan XML file (.xml)", "xml")
+        FileRequirement("scan", "Path to the scan file (.nessus or .xml)", "xml")
     )
     registry.register(portscheck_command)
     
@@ -183,7 +183,7 @@ def setup_registry() -> CommandRegistry:
         FileRequirement("poam", "Path to the POA&M file (.json)", "json", oscal_type="poam")
     )
     generate_poam_command.add_file_requirement(
-        FileRequirement("scan", "Path to the scan file (.xml)", "xml")
+        FileRequirement("scan", "Path to the scan file (.nessus or .xml)", "xml")
     )
     # Map CLI argument names to function parameter names
     generate_poam_command.param_mapping = {
@@ -221,7 +221,7 @@ def setup_registry() -> CommandRegistry:
     monthly_report_command.add_file_requirement(
         FileRequirement(
             "scan",
-            "Path to the scan results file (.xml)",
+            "Path to the scan file (.nessus or .xml)",
             "xml"
         )
     )

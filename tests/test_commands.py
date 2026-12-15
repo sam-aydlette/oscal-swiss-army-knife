@@ -240,3 +240,10 @@ def test_kev_findings_by_element_or_name(tmp_path):
         {"host": "h1", "finding": "SMB RCE", "added": "2022/05/03"},
         {"host": "h1", "finding": "Web flaw (CISA KEV)", "added": ""},
     ]
+
+
+def test_nessus_file_extension_is_accepted(tmp_path, capsys):
+    scan = tmp_path / "export.nessus"
+    scan.write_text(CRITICAL_SCAN)
+    assert main.main(["portscheck", str(scan)]) == 0
+    assert main.main(["portscheck", POAM]) == 1  # a JSON file is still rejected
