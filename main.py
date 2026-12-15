@@ -1,22 +1,14 @@
 import argparse
 import logging
-from typing import Dict, Any, Optional, List, Set
+import sys
+from typing import Dict, Optional, List, Set
 from pathlib import Path
 from dataclasses import dataclass
 from core import core_functionality
-from commands import (
-    roles, 
-    components, 
-    poams, 
-    activities, 
-    portscheck, 
-    implemented_controls, 
-    security_levels, 
-    user_privileges,
-    visualize_components,
-    monthly_report
-)
+from commands import portscheck, monthly_report
 from commands.generate_poam import generate_poam
+
+OSCAL_TYPE_NAMES = {"ssp": "SSP", "poam": "POA&M", "sap": "SAP"}
 
 @dataclass
 class FileRequirement:
@@ -25,6 +17,7 @@ class FileRequirement:
     help_text: str
     file_type: str  # 'json' or 'xml'
     required: bool = True
+    oscal_type: Optional[str] = None  # 'ssp' or 'poam' when the file must be that OSCAL document
     
     def validate_path(self, path: Path) -> None:
         """Validate file path meets requirements"""
@@ -33,8 +26,8 @@ class FileRequirement:
             
         if self.file_type == 'json' and path.suffix.lower() not in ['.json', '.oscal']:
             raise ValueError(f"Invalid file type for {self.name}. Expected JSON file (.json)")
-        elif self.file_type == 'xml' and path.suffix.lower() != '.xml':
-            raise ValueError(f"Invalid file type for {self.name}. Expected XML file (.xml)")
+        elif self.file_type == 'xml' and path.suffix.lower() not in ['.xml', '.nessus']:
+            raise ValueError(f"Invalid file type for {self.name}. Expected a scan file (.nessus or .xml)")
 
 class Command:
     """Base class for all commands"""
@@ -61,10 +54,17 @@ class Command:
     def validate_args(self, args: argparse.Namespace) -> None:
         """Validate command arguments"""
         for req in self.get_required_files():
-            file_path = getattr(args, req.name, None) or args.file
+            file_path = self._file_path(args, req)
             if not file_path:
-                raise ValueError(f"Missing required file argument: {req.name}\n{req.help_text}")
+                raise ValueError(f"Missing required file argument: --{req.name}\n{req.help_text}")
             req.validate_path(Path(file_path))
+
+    def _file_path(self, args: argparse.Namespace, req: FileRequirement) -> Optional[str]:
+        """Path given for a file; the positional file is only used by single-file commands"""
+        named = getattr(args, req.name, None)
+        if named or len(self.file_requirements) > 1:
+            return named
+        return args.file
             
     def execute(self, args: argparse.Namespace) -> None:
         """Execute the command with provided arguments"""
@@ -73,13 +73,19 @@ class Command:
         # Load files
         files = {}
         for req in self.file_requirements:
-            file_path = getattr(args, req.name, None) or args.file
+            file_path = self._file_path(args, req)
             if file_path:
                 # Special handling for scan files in XML format
                 if req.file_type == 'xml':
                     files[req.name] = str(Path(file_path).resolve())
                 else:
-                    files[req.name] = core_functionality.load_file(file_path)
+                    data = core_functionality.load_file(file_path)
+                    if req.oscal_type and core_functionality.validate_oscal_type(data) != req.oscal_type:
+                        raise ValueError(
+                            f"--{req.name} expects an OSCAL {OSCAL_TYPE_NAMES[req.oscal_type]} file, "
+                            f"but {file_path} is not one"
+                        )
+                    files[req.name] = data
         
         # Execute handler based on command type
         if len(self.file_requirements) > 1:  # Multi-file command
@@ -165,71 +171,19 @@ def setup_registry() -> CommandRegistry:
     registry = CommandRegistry()
     
     # Register single-file commands
-    ssp_command = Command("roles", roles.list_roles, "List system roles and responsibilities")
-    ssp_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(ssp_command)
-    
-    components_command = Command("components", components.list_components, "List system components")
-    components_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(components_command)
-    
-    poams_command = Command("poams", poams.list_poams, "List POA&M items")
-    poams_command.add_file_requirement(
-        FileRequirement("poam", "Path to the POA&M file (.json)", "json")
-    )
-    registry.register(poams_command)
-    
-    activities_command = Command("activities", activities.list_activities, "List assessment activities")
-    activities_command.add_file_requirement(
-        FileRequirement("sap", "Path to the Security Assessment Plan file (.json)", "json")
-    )
-    registry.register(activities_command)
-    
-    security_levels_command = Command("security-levels", security_levels.analyze_security_levels, 
-                                    "Analyze security impact levels")
-    security_levels_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(security_levels_command)
-    
-    user_privileges_command = Command("user-privileges", user_privileges.analyze_user_privileges,
-                                    "Analyze user privileges")
-    user_privileges_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(user_privileges_command)
-    
-    implemented_controls_command = Command("implemented-controls", implemented_controls.analyze_implemented_controls,
-                                        "Analyze implemented controls")
-    implemented_controls_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(implemented_controls_command)
-    
     portscheck_command = Command("portscheck", portscheck.portscheck, "Analyze ports from scan results")
     portscheck_command.add_file_requirement(
-        FileRequirement("scan", "Path to the scan XML file (.xml)", "xml")
+        FileRequirement("scan", "Path to the scan file (.nessus or .xml)", "xml")
     )
     registry.register(portscheck_command)
-    
-    visualize_command = Command("visualize-components", visualize_components.visualize_components,
-                               "Visualize system components")
-    visualize_command.add_file_requirement(
-        FileRequirement("ssp", "Path to the SSP file (.json)", "json")
-    )
-    registry.register(visualize_command)
     
     # Register multi-file commands
     generate_poam_command = Command("generate-poam", generate_poam, "Generate POA&M from scan findings")
     generate_poam_command.add_file_requirement(
-        FileRequirement("poam", "Path to the POA&M file (.json)", "json")
+        FileRequirement("poam", "Path to the POA&M file (.json)", "json", oscal_type="poam")
     )
     generate_poam_command.add_file_requirement(
-        FileRequirement("scan", "Path to the scan file (.xml)", "xml")
+        FileRequirement("scan", "Path to the scan file (.nessus or .xml)", "xml")
     )
     # Map CLI argument names to function parameter names
     generate_poam_command.param_mapping = {
@@ -250,7 +204,8 @@ def setup_registry() -> CommandRegistry:
         FileRequirement(
             "ssp",
             "Path to the System Security Plan file (.json)",
-            "json"
+            "json",
+            oscal_type="ssp"
         )
     )
 
@@ -258,14 +213,15 @@ def setup_registry() -> CommandRegistry:
         FileRequirement(
             "poam",
             "Path to the POA&M file (.json)",
-            "json"
+            "json",
+            oscal_type="poam"
         )
     )
 
     monthly_report_command.add_file_requirement(
         FileRequirement(
             "scan",
-            "Path to the scan results file (.xml)",
+            "Path to the scan file (.nessus or .xml)",
             "xml"
         )
     )
@@ -281,7 +237,8 @@ def setup_registry() -> CommandRegistry:
     
     return registry
 
-def main():
+def main(argv: Optional[List[str]] = None) -> int:
+    """Run the CLI. Returns 0 on success and 1 on error."""
     # Set up logging
     logging.basicConfig(level=logging.INFO)
     
@@ -291,7 +248,7 @@ def main():
         parser = CLIParser(registry).setup_parser()
         
         # Parse arguments
-        args = parser.parse_args()
+        args = parser.parse_args(argv)
         
         if args.debug:
             logging.getLogger().setLevel(logging.DEBUG)
@@ -300,14 +257,16 @@ def main():
         command = registry.get_command(args.command)
         if not command:
             print(f"Command {args.command} not found")
-            return
-            
+            return 1
+
         command.execute(args)
-            
+        return 0
+
     except Exception as e:
         logging.error(f"Error processing command: {str(e)}")
         logging.debug("Exception details:", exc_info=True)
         print(f"Error: {str(e)}")
+        return 1
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

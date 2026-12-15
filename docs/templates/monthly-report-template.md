@@ -10,51 +10,43 @@ System ID: [System ID]
 
 ### Current Inventory Status
 - Scan Coverage: [Coverage Percentage]%
-- Total Components in Inventory: [Total Components]
-- Components Scanned: [Scanned Components]
-
-### 6-Month Inventory Trending
-```mermaid
-xychart-beta
-title Inventory Issues - 6 Month Trend
-x-axis ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"]
-y-axis Count 0 --> 20
-line "Missing Components" [5, 4, 3, 4, 3, 2]
-line "Unauthorized Components" [2, 2, 1, 3, 2, 2]
-line "Port Discrepancies" [8, 7, 6, 5, 4, 4]
-```
+- Scannable Components in Inventory: [Total Components]
+- Components Found in Scan: [Scanned Components]
+- Hosts in Scan: [Scanned Hosts]
 
 ### Missing Components
-Components in inventory but not found in scan:
+Scannable components in inventory but not found in scan:
 [Missing-Components]
 
+### Not Scannable
+Inventory entries not expected in a scan (software entries with no network identifier, or marked as not scanned):
+[Not-Scannable]
+
 ### Unauthorized Components
-Components found in scan but not in inventory:
+Hosts found in scan but not in inventory:
 [Unauthorized-Components]
 
 ### Port Discrepancies
-Components with unauthorized open ports:
+Components with open ports that the inventory does not list:
 [Port-Discrepancies]
 
 ## Component Risk Analysis
 
 ### Most Vulnerable Components
-Components ranked by number of findings:
+Hosts ranked by number of findings:
 [Vulnerable-Components]
 
-### Risk Density
-Findings per component:
-[Risk-Density]
-
 ### Service Distribution
-Services running per component:
+Services running per host:
 [Service-Distribution]
 
 ### Port Exposure
-Open ports per component:
+Open ports per host:
 [Port-Exposure]
 
 ## Vulnerability Analysis
+
+Severity is each finding's scanner rating; where the scanner gave none, its CVSS v3 score, then its CVSS v2 score, then its risk factor.
 
 ### Current Finding Distribution
 ```mermaid
@@ -65,31 +57,28 @@ pie title Current Finding Distribution
     "Low" : [Low-Count]
 ```
 
-### 6-Month Vulnerability Trending
-```mermaid
-xychart-beta
-title Unique Vulnerabilities - 6 Month Trend
-x-axis ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"] 
-y-axis Count 0 --> 100
-line "Unique Findings" [65, 70, 68, 75, 72, 85]
-line "3-Month Baseline" [71, 71, 71, 71, 71, 71]
-line "Threshold (+20%)" [85, 85, 85, 85, 85, 85]
-```
-
 ### CISA KEV Findings
 Known Exploitable Vulnerabilities found:
 [KEV-Findings]
 
 ## POA&M Analysis
 
+An item is late when today is past its deadline. The deadline is the one recorded on its risk; if there is none, it is the detection date plus the days allowed for its risk level.
+
 ### Current POA&M Status
 - Open Items: [Open-POAMs]
 - Late Items: [Late-POAMs]
-- Average Time to Remediation: [Avg-Remediation-Time] days
+- Open with an Approved Deviation: [Deviation-POAMs]
 
 ### Late POA&Ms
 [Late-POAMs-List]
 
+### Open POA&Ms by Age
+[Open-POAMs-List]
+
+### Approved Deviations
+[Deviation-POAMs-List]
+
 ---
 Report generated: [Date]
-Report version: 1.0
+Report version: 1.1
