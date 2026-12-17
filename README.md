@@ -199,6 +199,9 @@ The rules come from the FedRAMP Consolidated Rules for 2026, release 2026.11.02.
 - **Known exploited vulnerabilities aren't identified**, because the files have no field for them. An
   `All clear.` doesn't rule them out.
 
+`status`, `check` and `explain` have been tested only on made-up files, not on a real provider's VDT, AVI or
+MRH.
+
 ## How Scans and POA&Ms Are Judged
 
 These rules are defined once, in `core/utils.py`, and `portscheck`, `generate-poam` and `monthly-report` use
