@@ -157,7 +157,7 @@ class CLIParser:
     def setup_parser(self) -> argparse.ArgumentParser:
         """Set up command line argument parser"""
         parser = argparse.ArgumentParser(
-            description="OSCAL Swiss Army Knife",
+            description="VER Swiss Army Knife: checks and explains FedRAMP vulnerability files, OSCAL files and scans",
             usage="%(prog)s command [options]"
         )
         

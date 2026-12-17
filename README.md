@@ -1,7 +1,10 @@
-# OSCAL Swiss Army Knife
+# VER Swiss Army Knife
 
-A command-line tool that reads federal security compliance files and says what they show. It works on
-two kinds of input:
+A command-line tool that reads FedRAMP vulnerability files and tells you what needs a look. It is named
+after FedRAMP's Vulnerability Evaluation and Reporting (VER) rules, which apply to both 20x and Rev5. It is
+an independent project, not affiliated with or endorsed by FedRAMP or GSA.
+
+It works on two kinds of input:
 
 - **FedRAMP vulnerability files** (VDT, AVI and MRH, in JSON): are they valid, do they agree with each
   other, and is anything late or risky?
@@ -15,8 +18,8 @@ It runs offline and never changes its input files.
 You need Python 3.9 or later. There is nothing else to install.
 
 ```bash
-git clone https://github.com/sam-aydlette/oscal-swiss-army-knife.git
-cd oscal-swiss-army-knife
+git clone https://github.com/sam-aydlette/ver-swiss-army-knife.git
+cd ver-swiss-army-knife
 python3 main.py status docs/templates/fedramp/class-b-pigeon-post/vdt.json docs/templates/fedramp/class-b-pigeon-post/avi.json docs/templates/fedramp/class-b-pigeon-post/mrh.json --class b
 ```
 
@@ -465,6 +468,11 @@ The keys are the CLI argument names (without --), and the values are the corresp
 
 ## License
 
-Licensed under [Creative Commons Attribution 4.0 International License](http://creativecommons.org/licenses/by/4.0/).
+[MIT](LICENSE). The license doesn't cover the files that come from others: the FedRAMP schemas in
+`core/schemas/`, the OSCAL examples in `docs/templates/` (`ifa_*.json` and `ssp_example_2.json`), and the real scan in
+`tests/fixtures/`.
 
-![CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)
+## AI Disclosure
+
+Most of the code, and all of the tests, were written with Claude Code (Claude Fable 5.2 and Claude Opus 5.5).
+Method, design decisions and review by Sam Aydlette.
