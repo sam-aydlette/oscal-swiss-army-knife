@@ -1,0 +1,65 @@
+{
+  "serviceIdentification": {
+    "providerName": "Two Truths Analytics",
+    "serviceName": "Two Truths and a Lie",
+    "serviceAcronym": "TTL",
+    "serviceDescription": "Business intelligence for organizations that have several sources of truth.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "C",
+    "fedRampPackageId": "Two Truths Analytics TTL",
+    "website": "https://twotruths.example/",
+    "logo": "https://twotruths.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Public Cloud",
+    "businessCategory": [
+      "Analytics"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://twotruths.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@twotruths.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@twotruths.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@twotruths.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Trust But Verify LLP",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Truth One",
+      "serviceDescription": "True"
+    },
+    {
+      "serviceName": "Truth Two",
+      "serviceDescription": "Also true"
+    },
+    {
+      "serviceName": "Truth Three",
+      "serviceDescription": "Ask again later"
+    }
+  ]
+}

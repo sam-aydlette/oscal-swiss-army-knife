@@ -1,0 +1,25 @@
+{
+  "certificationPackageOverviewUri": "https://schrodinger.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-12-08T00:00:00Z",
+    "to": "2026-12-15T18:00:00Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "CAT-1",
+        "detection": {
+          "detectedAt": "2026-05-04T12:00:00Z",
+          "detectionSource": "Design review"
+        },
+        "vulnerabilityDescription": "Checking whether a backup is intact may change whether it is intact",
+        "evaluationCompletedAt": "2026-05-05T12:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 3,
+        "supplementaryRiskInformation": "Agencies should keep a second copy and not look at it."
+      },
+      "acceptanceRationale": "This is how the universe works. A ticket has been opened with the universe."
+    }
+  ]
+}

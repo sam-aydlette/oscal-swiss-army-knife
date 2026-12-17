@@ -1,0 +1,23 @@
+{
+  "certificationPackageOverviewUri": "https://murphyslawn.example/fedramp/overview.json",
+  "metadata": {
+    "version": "1.0.1",
+    "lastUpdated": "2026-12-14T10:00:00Z",
+    "updateSource": "Murphy"
+  },
+  "fedRampRequirements": [
+    {
+      "frrID": "FRC-CSO-JSN",
+      "frrImplementationStatus": "Not Implemented",
+      "frrImplementation": [
+        "Our vulnerability files don't follow the FedRAMP JSON schemas. The risk is that nobody can read them, including us."
+      ],
+      "frrValidation": [
+        "We ran a validator. It ran away."
+      ],
+      "frrAssessment": [
+        "Counted the problems. This file was fine, which surprised everyone."
+      ]
+    }
+  ]
+}

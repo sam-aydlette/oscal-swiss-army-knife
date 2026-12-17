@@ -1,0 +1,23 @@
+{
+  "certificationPackageOverviewUri": "https://twotruths.example/fedramp/overview.json",
+  "metadata": {
+    "version": "3.0.0",
+    "lastUpdated": "2026-12-14T10:00:00Z",
+    "updateSource": "Both of us"
+  },
+  "fedRampRequirements": [
+    {
+      "frrID": "VER-RPT-VDT",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "The report and the history always match. We have never used a pigeon. One of these statements is the lie."
+      ],
+      "frrValidation": [
+        "Each file was compared with itself and matched."
+      ],
+      "frrAssessment": [
+        "Compared the files with each other instead. See TTL-2 to TTL-6."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "serviceIdentification": {
+    "providerName": "Cell Division",
+    "serviceName": "Definitely Not A Spreadsheet",
+    "serviceAcronym": "DNAS",
+    "serviceDescription": "An enterprise data platform with rows, columns and a formula bar. Any resemblance to a spreadsheet is a coincidence.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "C",
+    "fedRampPackageId": "Cell Division DNAS",
+    "website": "https://notaspreadsheet.example/",
+    "logo": "https://notaspreadsheet.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Public Cloud",
+    "businessCategory": [
+      "Analytics",
+      "Data Management",
+      "Accounting"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://notaspreadsheet.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@notaspreadsheet.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@notaspreadsheet.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@notaspreadsheet.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Trust But Verify LLP",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Grid",
+      "serviceDescription": "Rows and columns, but modern"
+    },
+    {
+      "serviceName": "Pivot",
+      "serviceDescription": "A table that pivots"
+    }
+  ]
+}

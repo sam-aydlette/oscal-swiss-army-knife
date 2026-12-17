@@ -1,0 +1,28 @@
+{
+  "certificationPackageOverviewUri": "https://twotruths.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "TTL-6",
+        "detection": {
+          "detectedAt": "2026-11-06T10:00:00Z",
+          "detectionSource": "Authenticated scan"
+        },
+        "vulnerabilityDescription": "This is both accepted and not accepted in the same report",
+        "evaluationCompletedAt": "2026-11-07T10:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 2,
+        "projectedNextReduction": {
+          "estimatedAt": "2027-01-30T10:00:00Z",
+          "targetRating": 0
+        }
+      },
+      "acceptanceRationale": "We accepted it. We also did not. Pick the one you like."
+    }
+  ]
+}

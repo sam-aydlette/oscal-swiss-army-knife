@@ -40,8 +40,9 @@ def load(path):
 
 # --- command line -----------------------------------------------------------
 
-def test_only_three_commands():
-    assert main.setup_registry().list_commands() == ["portscheck", "generate-poam", "monthly-report"]
+def test_available_commands():
+    assert main.setup_registry().list_commands() == [
+        "portscheck", "generate-poam", "monthly-report", "status", "check", "explain"]
 
 
 def test_errors_return_exit_code_1(capsys):

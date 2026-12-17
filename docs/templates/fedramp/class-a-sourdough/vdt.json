@@ -1,0 +1,57 @@
+{
+  "certificationPackageOverviewUri": "https://crumb.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "vulnerabilities": [
+    {
+      "providerTrackingId": "DOUGH-1",
+      "detection": {
+        "detectedAt": "2026-11-04T08:00:00Z",
+        "detectionSource": "Configuration review"
+      },
+      "vulnerabilityDescription": "Kitchen display for the starter named Doughlores still uses the default PIN 0000",
+      "potentialAgencyImpact": "Someone in the bakery could rename Doughlores.",
+      "evaluationCompletedAt": "2026-11-06T08:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 1,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-20T08:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "DOUGH-2",
+      "detection": {
+        "detectedAt": "2026-11-10T08:00:00Z",
+        "detectionSource": "Dependency scan"
+      },
+      "vulnerabilityDescription": "The proofing timer library is stale (the software, not the bread)"
+    },
+    {
+      "providerTrackingId": "DOUGH-3",
+      "detection": {
+        "detectedAt": "2026-11-20T08:00:00Z",
+        "detectionSource": "Bug bounty report"
+      },
+      "vulnerabilityDescription": "Crumb-trail navigation reflects unescaped HTML from the page address",
+      "evaluationCompletedAt": "2026-11-23T08:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": true,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-18T08:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      },
+      "supplementaryRiskInformation": "Agencies can wait for the fix. Good things take time to rise."
+    }
+  ]
+}

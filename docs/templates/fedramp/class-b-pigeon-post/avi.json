@@ -1,0 +1,24 @@
+{
+  "certificationPackageOverviewUri": "https://pigeonpost.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "COO-0001",
+        "detection": {
+          "detectedAt": "2026-03-03T14:00:00Z",
+          "detectionSource": "Configuration review"
+        },
+        "vulnerabilityDescription": "Transport has high latency, and drops packets when it is hungry",
+        "evaluationCompletedAt": "2026-03-05T14:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 1
+      },
+      "acceptanceRationale": "This is inherent to the protocol. The only known fix is a different animal."
+    }
+  ]
+}

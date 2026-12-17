@@ -1,0 +1,40 @@
+{
+  "certificationPackageOverviewUri": "https://notaspreadsheet.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "DNAS-042",
+        "detection": {
+          "detectedAt": "2026-02-10T09:00:00Z",
+          "detectionSource": "Penetration test"
+        },
+        "vulnerabilityDescription": "Core engine can't be patched without recalculating everything, everywhere",
+        "evaluationCompletedAt": "2026-02-12T09:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 4,
+        "supplementaryRiskInformation": "Access to the engine is limited to two people and is recorded."
+      },
+      "acceptanceRationale": "A replacement engine is being built. It is not a spreadsheet either."
+    },
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "DNAS-043",
+        "detection": {
+          "detectedAt": "2026-06-01T09:00:00Z",
+          "detectionSource": "Configuration review"
+        },
+        "vulnerabilityDescription": "Login banner is set in a comic typeface",
+        "evaluationCompletedAt": "2026-06-03T09:00:00Z",
+        "isInternetReachable": true,
+        "isLikelyExploitable": false,
+        "currentRating": 0
+      },
+      "acceptanceRationale": "Removing it caused more complaints than keeping it."
+    }
+  ]
+}

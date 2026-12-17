@@ -1,0 +1,84 @@
+{
+  "certificationPackageOverviewUri": "https://crumb.example/fedramp/overview.json",
+  "metadata": {
+    "version": "0.9.0",
+    "lastUpdated": "2026-11-30T18:00:00Z",
+    "updateSource": "The night baker"
+  },
+  "portsAndProtocols": [
+    {
+      "serviceName": "Starter telemetry",
+      "portNumber": "443",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Receives bubble counts"
+    }
+  ],
+  "fedRampRequirements": [
+    {
+      "frrID": "VER-TFR-EVU",
+      "frrImplementationStatus": "Partially Implemented",
+      "frrImplementation": [
+        "Vulnerabilities are evaluated within 14 days of detection. DOUGH-2 missed this because the only evaluator was elbow-deep in DOUGH-1."
+      ],
+      "frrValidation": [
+        "The tracker alerts on day 10. The alert now goes to someone with clean hands."
+      ],
+      "frrAssessment": [
+        "Confirmed that DOUGH-2 was still not evaluated on 2026-11-30."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-MRH",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "History is published once a month, on baking day."
+      ],
+      "frrValidation": [
+        "A job checks that the file is there before the oven is turned on."
+      ],
+      "frrAssessment": [
+        "Retrieved the 2026-11-16 history file."
+      ]
+    },
+    {
+      "frrID": "VER-EVA-EPA",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "Each evaluated vulnerability gets an N-rating. N5 is reserved for anyone who puts the starter in the dishwasher."
+      ],
+      "frrValidation": [
+        "Two people agree on each rating."
+      ],
+      "frrAssessment": [
+        "Sampled DOUGH-1 and DOUGH-3."
+      ]
+    }
+  ],
+  "keySecurityIndicators": [
+    {
+      "ksiId": "KSI-RPL-ABO",
+      "ksiImplementationStatus": "Implemented",
+      "ksiImplementation": [
+        "Every starter has a frozen backup in a second freezer in another region."
+      ],
+      "ksiValidation": [
+        "A backup is thawed each quarter."
+      ],
+      "ksiAssessment": [
+        "Observed a restore. It was delicious."
+      ],
+      "ksiTests": [
+        "restore-starter --from freezer-2 --verify-bubbles"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "PASS: bubbles detected after 6 hours",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

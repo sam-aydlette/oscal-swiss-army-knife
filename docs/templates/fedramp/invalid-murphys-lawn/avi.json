@@ -1,0 +1,38 @@
+{
+  "certificationPackageOverviewUri": "https://murphyslawn.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "LAWN-20",
+        "detection": {
+          "detectedAt": "2026-11-03T10:00:00Z",
+          "detectionSource": "Walked into it"
+        },
+        "vulnerabilityDescription": "Mower has no off switch",
+        "evaluationCompletedAt": "2026-11-04T10:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 1
+      },
+      "acceptanceRationale": "It runs out of fuel eventually."
+    },
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "LAWN-21",
+        "detection": {
+          "detectedAt": "2026-11-03T10:00:00Z",
+          "detectionSource": "Walked into it"
+        },
+        "vulnerabilityDescription": "Sprinkler is publicly accessible",
+        "evaluationCompletedAt": "2026-11-04T10:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 1
+      }
+    }
+  ]
+}

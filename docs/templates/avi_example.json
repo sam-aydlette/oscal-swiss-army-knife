@@ -1,0 +1,25 @@
+{
+  "certificationPackageOverviewUri": "https://example.com/fedramp/certification-package-overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "EX-090",
+        "detection": {
+          "detectedAt": "2026-04-14T09:00:00Z",
+          "detectionSource": "Configuration review"
+        },
+        "vulnerabilityDescription": "Legacy message queue does not support encryption between nodes",
+        "evaluationCompletedAt": "2026-04-17T15:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 3,
+        "supplementaryRiskInformation": "The queue runs on an isolated network segment."
+      },
+      "acceptanceRationale": "The queue is being replaced; encryption can't be added to the current version."
+    }
+  ]
+}

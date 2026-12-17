@@ -1,0 +1,63 @@
+{
+  "serviceIdentification": {
+    "providerName": "Box & Cat Storage",
+    "serviceName": "Schrödinger's Backup",
+    "serviceAcronym": "CAT",
+    "serviceDescription": "High-assurance backup. Until you try to restore it, your data is both safe and not safe.",
+    "certificationType": "Rev5",
+    "certificationPath": "Agency",
+    "certificationClass": "D",
+    "fedRampPackageId": "Box & Cat Storage CAT",
+    "website": "https://schrodinger.example/",
+    "logo": "https://schrodinger.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "IaaS",
+      "PaaS"
+    ],
+    "deploymentModel": "Government-Only Cloud",
+    "businessCategory": [
+      "Storage",
+      "Data Management"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://schrodinger.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@schrodinger.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@schrodinger.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@schrodinger.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Wigner & Friends Assessors",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Box",
+      "serviceDescription": "Holds the backup"
+    },
+    {
+      "serviceName": "Cat",
+      "serviceDescription": "Holds the box"
+    }
+  ]
+}

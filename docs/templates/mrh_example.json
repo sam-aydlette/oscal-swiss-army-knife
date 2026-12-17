@@ -1,0 +1,117 @@
+{
+  "certificationPackageOverviewUri": "https://example.com/fedramp/certification-package-overview.json",
+  "generatedAt": "2026-12-02T06:00:00Z",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "EX-101",
+      "detection": {
+        "detectedAt": "2026-11-03T09:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Outdated TLS library on the public API gateway",
+      "potentialAgencyImpact": "Agency API sessions could be disrupted.",
+      "evaluationCompletedAt": "2026-11-05T15:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": true,
+      "currentRating": 3,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-04T15:00:00Z",
+        "targetRating": 2
+      },
+      "overdueStatus": {
+        "isOverdue": true,
+        "explanation": "The vendor fix failed regression testing; a second build is being tested."
+      },
+      "supplementaryRiskInformation": "Agencies can limit exposure by allowing only known client addresses.",
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-12-01T15:00:00Z",
+          "rating": 3
+        }
+      ]
+    },
+    {
+      "providerTrackingId": "EX-102",
+      "detection": {
+        "detectedAt": "2026-11-10T09:00:00Z",
+        "detectionSource": "Penetration test"
+      },
+      "vulnerabilityDescription": "Verbose error pages in the admin console",
+      "evaluationCompletedAt": "2026-11-12T15:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-15T15:00:00Z",
+        "targetRating": 0
+      },
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-20T15:00:00Z",
+          "rating": 2
+        }
+      ]
+    },
+    {
+      "providerTrackingId": "EX-103",
+      "detection": {
+        "detectedAt": "2026-10-21T09:00:00Z",
+        "detectionSource": "Container image scan"
+      },
+      "vulnerabilityDescription": "Vulnerable archive library in a batch worker image",
+      "evaluationCompletedAt": "2026-10-23T15:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 0,
+      "finalDisposition": "Remediated",
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-06T15:00:00Z",
+          "rating": 0
+        }
+      ]
+    },
+    {
+      "providerTrackingId": "EX-104",
+      "detection": {
+        "detectedAt": "2026-11-28T09:00:00Z",
+        "detectionSource": "Bug bounty report"
+      },
+      "vulnerabilityDescription": "Missing rate limit on the password reset page"
+    },
+    {
+      "providerTrackingId": "EX-095",
+      "detection": {
+        "detectedAt": "2026-09-15T09:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Unsupported monitoring agent on two internal hosts",
+      "evaluationCompletedAt": "2026-09-17T15:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-02-01T15:00:00Z",
+        "targetRating": 0
+      }
+    }
+  ],
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "EX-090",
+        "detection": {
+          "detectedAt": "2026-04-14T09:00:00Z",
+          "detectionSource": "Configuration review"
+        },
+        "vulnerabilityDescription": "Legacy message queue does not support encryption between nodes",
+        "evaluationCompletedAt": "2026-04-17T15:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 3,
+        "supplementaryRiskInformation": "The queue runs on an isolated network segment."
+      },
+      "acceptanceRationale": "The queue is being replaced; encryption can't be added to the current version."
+    }
+  ]
+}
