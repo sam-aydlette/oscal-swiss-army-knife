@@ -1,0 +1,115 @@
+{
+  "certificationPackageOverviewUri": "https://pigeonpost.example/fedramp/overview.json",
+  "metadata": {
+    "version": "1.1.49",
+    "lastUpdated": "2026-12-01T14:00:00Z",
+    "updateSource": "Head of Flight Operations"
+  },
+  "portsAndProtocols": [
+    {
+      "serviceName": "Loft API",
+      "portNumber": "443",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Accepts messages for delivery"
+    },
+    {
+      "serviceName": "Loft window",
+      "portNumber": "1149",
+      "transportProtocol": "Avian carrier",
+      "encryption": "None",
+      "purpose": "Pigeon arrivals. Payloads are encrypted before take-off."
+    }
+  ],
+  "fedRampRequirements": [
+    {
+      "frrID": "VDR-TFR-PVR",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "Vulnerabilities are reduced within the Class B timeframes. Nothing is overdue."
+      ],
+      "frrValidation": [
+        "The tracker compares each due date with today's date each morning at first coo."
+      ],
+      "frrAssessment": [
+        "Recalculated the due dates for COO-2549 and COO-1150. Both have time left."
+      ]
+    },
+    {
+      "frrID": "VER-RPT-AVI",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "COO-0001 is the one accepted vulnerability. Its cause is that pigeons are pigeons."
+      ],
+      "frrValidation": [
+        "Reviewed yearly, in case pigeons change."
+      ],
+      "frrAssessment": [
+        "Agreed that pigeons have not changed."
+      ]
+    },
+    {
+      "frrID": "VER-EVA-EFP",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "COO-0418 was marked as a false positive after someone looked at it and saw a teapot."
+      ],
+      "frrValidation": [
+        "A second person also saw a teapot."
+      ],
+      "frrAssessment": [
+        "Inspected the teapot. Assessment paused for tea."
+      ]
+    }
+  ],
+  "keySecurityIndicators": [
+    {
+      "ksiId": "KSI-SVC-VCM",
+      "ksiImplementationStatus": "Implemented",
+      "ksiImplementation": [
+        "Each message carries a signature and each pigeon carries a leg band. Both must match on arrival."
+      ],
+      "ksiValidation": [
+        "Unbanded pigeons are refused."
+      ],
+      "ksiAssessment": [
+        "Submitted a seagull. It was refused."
+      ],
+      "ksiTests": [
+        "verify-band --all"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "PASS: 212 pigeons, 0 seagulls",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "ksiId": "KSI-CNA-OFA",
+      "ksiImplementationStatus": "Implemented",
+      "ksiImplementation": [
+        "Every route has a spare pigeon."
+      ],
+      "ksiValidation": [
+        "Failover is tested monthly."
+      ],
+      "ksiAssessment": [
+        "Observed one failover, lasting 3 hours and one snack."
+      ],
+      "ksiTests": [
+        "failover --carrier primary"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "PASS: standby carrier airborne",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

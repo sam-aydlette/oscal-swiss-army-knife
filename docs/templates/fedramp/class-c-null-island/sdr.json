@@ -1,0 +1,62 @@
+{
+  "certificationPackageOverviewUri": "https://nullisland.example/fedramp/overview.json",
+  "metadata": {
+    "version": "0.0.0",
+    "lastUpdated": "2026-12-14T00:00:00Z",
+    "updateSource": "The buoy"
+  },
+  "fedRampRequirements": [
+    {
+      "frrID": "VER-RPT-PER",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "Reports are sent even when there is nothing to report. This is one of those."
+      ],
+      "frrValidation": [
+        "Zero vulnerabilities were counted twice. The total was still zero."
+      ],
+      "frrAssessment": [
+        "Confirmed that an empty list was sent on purpose and is not a missing list."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-MRH",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "History is updated every 14 days or sooner, tide permitting."
+      ],
+      "frrValidation": [
+        "The buoy checks the file's age."
+      ],
+      "frrAssessment": [
+        "Retrieved an empty history file. It was well formatted."
+      ]
+    }
+  ],
+  "keySecurityIndicators": [
+    {
+      "ksiId": "KSI-CNA-MAT",
+      "ksiImplementationStatus": "Implemented",
+      "ksiImplementation": [
+        "The attack surface is one buoy."
+      ],
+      "ksiValidation": [
+        "The buoy is counted daily."
+      ],
+      "ksiAssessment": [
+        "Counted the buoy. There was one."
+      ],
+      "ksiTests": [
+        "count --buoys"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "PASS: 1",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

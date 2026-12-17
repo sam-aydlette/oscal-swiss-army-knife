@@ -1,0 +1,109 @@
+{
+  "certificationPackageOverviewUri": "https://pigeonpost.example/fedramp/overview.json",
+  "reportPeriod": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-11-30T23:59:59Z"
+  },
+  "vulnerabilities": [
+    {
+      "providerTrackingId": "COO-1149",
+      "detection": {
+        "detectedAt": "2026-11-02T14:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Loft controller accepts an outdated cipher during the handshake (wingshake)",
+      "evaluationCompletedAt": "2026-11-04T14:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-09T14:00:00Z",
+          "rating": 1
+        },
+        {
+          "reducedAt": "2026-11-12T14:00:00Z",
+          "rating": 0
+        }
+      ],
+      "finalDisposition": "Remediated"
+    },
+    {
+      "providerTrackingId": "COO-2549",
+      "detection": {
+        "detectedAt": "2026-11-06T14:00:00Z",
+        "detectionSource": "Penetration test"
+      },
+      "vulnerabilityDescription": "Priority pigeons can be bribed with sunflower seeds to skip the queue",
+      "potentialAgencyImpact": "Some messages could arrive in the wrong order.",
+      "evaluationCompletedAt": "2026-11-10T14:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-20T14:00:00Z",
+        "targetRating": 1
+      },
+      "supplementaryRiskInformation": "Seeds are now rate-limited.",
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-18T14:00:00Z",
+          "rating": 2
+        }
+      ],
+      "finalDisposition": "Partially Mitigated"
+    },
+    {
+      "providerTrackingId": "COO-0418",
+      "detection": {
+        "detectedAt": "2026-11-12T14:00:00Z",
+        "detectionSource": "Unauthenticated scan"
+      },
+      "vulnerabilityDescription": "Break-room device answers every request with status 418",
+      "evaluationCompletedAt": "2026-11-13T14:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 0,
+      "supplementaryRiskInformation": "It is a teapot. It is working as designed.",
+      "finalDisposition": "False Positive"
+    },
+    {
+      "providerTrackingId": "COO-6214",
+      "detection": {
+        "detectedAt": "2026-11-17T14:00:00Z",
+        "detectionSource": "Container image scan"
+      },
+      "vulnerabilityDescription": "Address parser in the roost image can be crashed by a malformed label",
+      "evaluationCompletedAt": "2026-11-19T14:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 3,
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-24T14:00:00Z",
+          "rating": 0
+        }
+      ],
+      "finalDisposition": "Fully Mitigated"
+    },
+    {
+      "providerTrackingId": "COO-1150",
+      "detection": {
+        "detectedAt": "2026-11-25T14:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Delivery status page shows the pigeon's home address",
+      "evaluationCompletedAt": "2026-11-27T14:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": true,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-30T14:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    }
+  ]
+}

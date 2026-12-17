@@ -1,0 +1,22 @@
+{
+  "certificationPackageOverviewUri": "https://murphyslawn.example/fedramp/overview.json",
+  "generatedAt": "last Tuesday",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "LAWN-1",
+      "detection": {
+        "detectedAt": "2026-11-03T10:00:00Z",
+        "detectionSource": "Walked into it"
+      },
+      "vulnerabilityDescription": "This one is valid. It is the control group, and it is nervous",
+      "evaluationCompletedAt": "2026-11-04T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 1,
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    }
+  ],
+  "grassColor": "greener on the other side"
+}

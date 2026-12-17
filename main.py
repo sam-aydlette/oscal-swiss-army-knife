@@ -6,7 +6,11 @@ from pathlib import Path
 from dataclasses import dataclass
 from core import core_functionality
 from commands import portscheck, monthly_report
+from commands.check import check
+from commands.explain import explain
 from commands.generate_poam import generate_poam
+from commands.status import status
+from core.ver import CLASSES, Document, identify
 
 OSCAL_TYPE_NAMES = {"ssp": "SSP", "poam": "POA&M", "sap": "SAP"}
 
@@ -64,10 +68,12 @@ class Command:
         named = getattr(args, req.name, None)
         if named or len(self.file_requirements) > 1:
             return named
-        return args.file
+        if len(args.files) > 1:
+            raise ValueError(f"{self.name} takes one file")
+        return args.files[0] if args.files else None
             
-    def execute(self, args: argparse.Namespace) -> None:
-        """Execute the command with provided arguments"""
+    def execute(self, args: argparse.Namespace) -> int:
+        """Execute the command with provided arguments and return the exit code"""
         self.validate_args(args)
         
         # Load files
@@ -97,6 +103,32 @@ class Command:
             self.handler(**mapped_args)
         else:  # Single-file command
             self.handler(next(iter(files.values())))
+        return 0
+
+class VulnerabilityCommand(Command):
+    """A command that takes any of the FedRAMP VDT, AVI and MRH files, in any order"""
+
+    def __init__(self, name: str, handler: callable, description: str, uses_class: bool = False):
+        super().__init__(name, handler, description)
+        self.uses_class = uses_class
+
+    def execute(self, args: argparse.Namespace) -> int:
+        if not args.files:
+            raise ValueError(f"{self.name} needs at least one VDT, AVI or MRH file (.json)")
+        documents = []
+        for file_path in args.files:
+            FileRequirement("file", "", "json").validate_path(Path(file_path))
+            data = core_functionality.load_json_file(file_path)
+            kind = identify(data)
+            if kind is None:
+                raise ValueError(f"{file_path} is not a FedRAMP VDT, AVI or MRH file")
+            documents.append(Document(kind, file_path, data))
+        if not self.uses_class:
+            return self.handler(documents)
+        kinds = [document.label for document in documents]
+        if len(set(kinds)) < len(kinds):
+            raise ValueError(f"{self.name} takes at most one file of each kind, but got {', '.join(kinds)}")
+        return self.handler(documents, args.service_class)
 
 class CommandRegistry:
     """Registry and manager for all available commands"""
@@ -152,9 +184,18 @@ class CLIParser:
         
         # Add positional file argument for simple commands
         file_args.add_argument(
-            "file",
-            nargs="?",
-            help="Primary input file for the command"
+            "files",
+            nargs="*",
+            metavar="file",
+            help="Scan file for portscheck; VDT, AVI and MRH files for status, check and explain"
+        )
+
+        parser.add_argument(
+            "--class",
+            dest="service_class",
+            type=str.lower,
+            choices=CLASSES,
+            help="FedRAMP Certification class, used by status and explain for the recommended dates"
         )
         
         # Add debug option
@@ -234,6 +275,13 @@ def setup_registry() -> CommandRegistry:
     }
 
     registry.register(monthly_report_command)
+
+    # Commands for the FedRAMP vulnerability files
+    registry.register(VulnerabilityCommand(
+        "status", status, "Show at a glance whether VDT, AVI and MRH files are in order", uses_class=True))
+    registry.register(VulnerabilityCommand("check", check, "Check VDT, AVI and MRH files against FedRAMP's schemas"))
+    registry.register(VulnerabilityCommand(
+        "explain", explain, "Explain VDT, AVI and MRH files in plain words", uses_class=True))
     
     return registry
 
@@ -248,7 +296,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser = CLIParser(registry).setup_parser()
         
         # Parse arguments
-        args = parser.parse_args(argv)
+        args = parser.parse_intermixed_args(argv)  # options may go between files
         
         if args.debug:
             logging.getLogger().setLevel(logging.DEBUG)
@@ -259,8 +307,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"Command {args.command} not found")
             return 1
 
-        command.execute(args)
-        return 0
+        return command.execute(args)
 
     except Exception as e:
         logging.error(f"Error processing command: {str(e)}")

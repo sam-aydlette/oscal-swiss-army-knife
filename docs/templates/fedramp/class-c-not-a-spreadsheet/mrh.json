@@ -1,0 +1,143 @@
+{
+  "certificationPackageOverviewUri": "https://notaspreadsheet.example/fedramp/overview.json",
+  "generatedAt": "2026-12-15T09:00:00Z",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "DNAS-101",
+      "detection": {
+        "detectedAt": "2026-11-22T09:00:00Z",
+        "detectionSource": "Bug bounty report"
+      },
+      "vulnerabilityDescription": "The formula bar accepts =SUDO() from any signed-in user",
+      "potentialAgencyImpact": "A user could change another agency's totals, and quarterly reports would finally add up.",
+      "evaluationCompletedAt": "2026-11-24T09:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": true,
+      "currentRating": 4,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-18T09:00:00Z",
+        "targetRating": 2
+      },
+      "overdueStatus": {
+        "isOverdue": true,
+        "explanation": "The fix broke a macro from 2004 that nobody understands and everybody depends on."
+      },
+      "supplementaryRiskInformation": "Agencies can turn off custom formulas until this is fixed.",
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-26T09:00:00Z",
+          "rating": 4
+        }
+      ]
+    },
+    {
+      "providerTrackingId": "DNAS-102",
+      "detection": {
+        "detectedAt": "2026-11-03T09:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Service account password is stored in a hidden column",
+      "evaluationCompletedAt": "2026-11-05T09:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 3,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-10T09:00:00Z",
+        "targetRating": 1
+      },
+      "supplementaryRiskInformation": "The column is now very hidden."
+    },
+    {
+      "providerTrackingId": "DNAS-007",
+      "detection": {
+        "detectedAt": "2026-04-28T09:00:00Z",
+        "detectionSource": "Configuration review"
+      },
+      "vulnerabilityDescription": "Circular reference between the backup job and the job that checks the backup job",
+      "evaluationCompletedAt": "2026-05-01T09:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2
+    },
+    {
+      "providerTrackingId": "DNAS-103",
+      "detection": {
+        "detectedAt": "2026-11-14T09:00:00Z",
+        "detectionSource": "Dependency scan"
+      },
+      "vulnerabilityDescription": "Date library believes 1900 was a leap year",
+      "evaluationCompletedAt": "2026-11-16T09:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 1,
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-11-20T09:00:00Z",
+          "rating": 0
+        }
+      ],
+      "finalDisposition": "Remediated"
+    },
+    {
+      "providerTrackingId": "DNAS-104",
+      "detection": {
+        "detectedAt": "2026-12-12T09:00:00Z",
+        "detectionSource": "Threat hunt"
+      },
+      "vulnerabilityDescription": "Admin macro can run in every tenant at once",
+      "potentialAgencyImpact": "Every agency's data could be sorted by the wrong column.",
+      "evaluationCompletedAt": "2026-12-13T09:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 5,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-16T09:00:00Z",
+        "targetRating": 2
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "DNAS-105",
+      "detection": {
+        "detectedAt": "2026-11-28T09:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Export service names files final_v2_FINAL_really.csv, which can be guessed"
+    }
+  ],
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "DNAS-042",
+        "detection": {
+          "detectedAt": "2026-02-10T09:00:00Z",
+          "detectionSource": "Penetration test"
+        },
+        "vulnerabilityDescription": "Core engine can't be patched without recalculating everything, everywhere",
+        "evaluationCompletedAt": "2026-02-12T09:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 4,
+        "supplementaryRiskInformation": "Access to the engine is limited to two people and is recorded."
+      },
+      "acceptanceRationale": "A replacement engine is being built. It is not a spreadsheet either."
+    },
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "DNAS-043",
+        "detection": {
+          "detectedAt": "2026-06-01T09:00:00Z",
+          "detectionSource": "Configuration review"
+        },
+        "vulnerabilityDescription": "Login banner is set in a comic typeface",
+        "evaluationCompletedAt": "2026-06-03T09:00:00Z",
+        "isInternetReachable": true,
+        "isLikelyExploitable": false,
+        "currentRating": 0
+      },
+      "acceptanceRationale": "Removing it caused more complaints than keeping it."
+    }
+  ]
+}

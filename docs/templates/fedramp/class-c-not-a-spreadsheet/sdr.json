@@ -1,0 +1,141 @@
+{
+  "certificationPackageOverviewUri": "https://notaspreadsheet.example/fedramp/overview.json",
+  "metadata": {
+    "version": "2.0.0-final-FINAL",
+    "lastUpdated": "2026-12-15T12:00:00Z",
+    "updateSource": "Whoever had the file open"
+  },
+  "portsAndProtocols": [
+    {
+      "serviceName": "Grid (do not call it a sheet)",
+      "portNumber": "443",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Web access"
+    },
+    {
+      "serviceName": "Calculation engine",
+      "portNumber": "1900",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Internal recalculation"
+    }
+  ],
+  "fedRampRequirements": [
+    {
+      "frrID": "VDR-TFR-PVR",
+      "frrImplementationStatus": "Partially Implemented",
+      "frrImplementation": [
+        "DNAS-101, DNAS-102 and DNAS-007 are past the Class C timeframes. The risk is that a signed-in user could change another agency's data."
+      ],
+      "frrValidation": [
+        "The due dates are tracked in a system that is definitely not a spreadsheet."
+      ],
+      "frrAssessment": [
+        "Found that DNAS-102 and DNAS-007 are late but are not marked overdue. Please mark them."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-EVU",
+      "frrImplementationStatus": "Partially Implemented",
+      "frrImplementation": [
+        "Vulnerabilities are evaluated within 5 days of detection. DNAS-105 missed this because the reminder was saved in the wrong copy of the file."
+      ],
+      "frrValidation": [
+        "There is now one copy of the file. We think."
+      ],
+      "frrAssessment": [
+        "Found two copies of the file."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-MAV",
+      "frrImplementationStatus": "Partially Implemented",
+      "frrImplementation": [
+        "DNAS-007 has been open for more than 192 days and should be listed as accepted. Nobody could tell which job was responsible for noticing."
+      ],
+      "frrValidation": [
+        "The circular reference has been drawn on a whiteboard, as a circle."
+      ],
+      "frrAssessment": [
+        "Asked the backup team, who referred us to the checking team, who referred us to the backup team."
+      ]
+    },
+    {
+      "frrID": "VER-RPT-AVI",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "DNAS-042 and DNAS-043 are accepted. The reasons are in the accepted vulnerability file."
+      ],
+      "frrValidation": [
+        "Reviewed every quarter."
+      ],
+      "frrAssessment": [
+        "Agreed with DNAS-042. Abstained on the typeface in DNAS-043."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-MRH",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "History is updated at least every 14 days."
+      ],
+      "frrValidation": [
+        "A job checks the file's age daily."
+      ],
+      "frrAssessment": [
+        "Retrieved the 2026-12-15 history file."
+      ]
+    }
+  ],
+  "keySecurityIndicators": [
+    {
+      "ksiId": "KSI-SVC-ASM",
+      "ksiImplementationStatus": "Partially Implemented",
+      "ksiImplementation": [
+        "Secrets are rotated automatically, except the one in the hidden column (DNAS-102)."
+      ],
+      "ksiValidation": [
+        "A scan looks for secrets in cells daily."
+      ],
+      "ksiAssessment": [
+        "Unhid the column."
+      ],
+      "ksiTests": [
+        "find-secrets --include-hidden"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "FAIL: 1 secret in column XFD",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "ksiId": "KSI-PIY-GIV",
+      "ksiImplementationStatus": "Implemented",
+      "ksiImplementation": [
+        "The inventory is generated from the cloud provider's API."
+      ],
+      "ksiValidation": [
+        "Compared with the API hourly."
+      ],
+      "ksiAssessment": [
+        "Asked whether the inventory is a spreadsheet. Was told it is a grid."
+      ],
+      "ksiTests": [
+        "inventory --compare"
+      ],
+      "ksiEvidence": [
+        {
+          "evidenceType": "Log",
+          "evidenceDescription": "Output of the latest run",
+          "evidenceText": "PASS: 1,048,576 rows compared",
+          "lastUpdated": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

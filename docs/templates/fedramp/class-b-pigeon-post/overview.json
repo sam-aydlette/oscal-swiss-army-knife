@@ -1,0 +1,63 @@
+{
+  "serviceIdentification": {
+    "providerName": "Coo Communications",
+    "serviceName": "Pigeon Post",
+    "serviceAcronym": "COO",
+    "serviceDescription": "Standards-based messaging over avian carriers, following RFC 1149 with the quality-of-service extensions in RFC 2549.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "B",
+    "fedRampPackageId": "Coo Communications COO",
+    "website": "https://pigeonpost.example/",
+    "logo": "https://pigeonpost.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS",
+      "PaaS"
+    ],
+    "deploymentModel": "Government Community Cloud",
+    "businessCategory": [
+      "Communication",
+      "Network Management"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://pigeonpost.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@pigeonpost.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@pigeonpost.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@pigeonpost.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Trust But Verify LLP",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Pigeon Post Standard",
+      "serviceDescription": "One pigeon"
+    },
+    {
+      "serviceName": "Pigeon Post Redundant",
+      "serviceDescription": "Two pigeons"
+    }
+  ]
+}

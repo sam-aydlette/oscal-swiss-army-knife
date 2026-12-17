@@ -1,0 +1,61 @@
+{
+  "serviceIdentification": {
+    "providerName": "Murphy's Lawn Care",
+    "serviceName": "Anything That Can Grow Wrong",
+    "serviceAcronym": "LAWN",
+    "serviceDescription": "Cloud-managed lawn care. If a field can be filled in wrong, it will be.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "B",
+    "fedRampPackageId": "Murphy's Lawn Care LAWN",
+    "website": "https://murphyslawn.example/",
+    "logo": "https://murphyslawn.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Hybrid Cloud",
+    "businessCategory": [
+      "Operations Management"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://murphyslawn.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@murphyslawn.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@murphyslawn.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@murphyslawn.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Trust But Verify LLP",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Mow",
+      "serviceDescription": "Mows"
+    },
+    {
+      "serviceName": "Regrow",
+      "serviceDescription": "Undoes Mow"
+    }
+  ]
+}

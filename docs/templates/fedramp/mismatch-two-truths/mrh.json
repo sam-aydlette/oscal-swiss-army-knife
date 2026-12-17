@@ -1,0 +1,115 @@
+{
+  "certificationPackageOverviewUri": "https://threetruths.example/fedramp/overview.json",
+  "generatedAt": "2026-12-14T10:00:00Z",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "TTL-1",
+      "detection": {
+        "detectedAt": "2026-11-01T10:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Both files agree on this one. It is here so you know what honesty looks like",
+      "evaluationCompletedAt": "2026-11-02T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-30T10:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "TTL-2",
+      "detection": {
+        "detectedAt": "2026-11-02T10:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "The report says N2 and the history says N4",
+      "evaluationCompletedAt": "2026-11-03T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 4,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-30T10:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "TTL-3",
+      "detection": {
+        "detectedAt": "2026-11-03T10:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "The report says this is fixed. The history has not heard",
+      "evaluationCompletedAt": "2026-11-04T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2
+    },
+    {
+      "providerTrackingId": "TTL-5",
+      "detection": {
+        "detectedAt": "2026-11-05T10:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "The history lists this twice, in case you missed it",
+      "evaluationCompletedAt": "2026-11-06T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-30T10:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "TTL-5",
+      "detection": {
+        "detectedAt": "2026-11-05T10:00:00Z",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "The history lists this twice, in case you missed it",
+      "evaluationCompletedAt": "2026-11-06T10:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-30T10:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    }
+  ],
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "TTL-6",
+        "detection": {
+          "detectedAt": "2026-11-06T10:00:00Z",
+          "detectionSource": "Authenticated scan"
+        },
+        "vulnerabilityDescription": "This is both accepted and not accepted in the same report",
+        "evaluationCompletedAt": "2026-11-07T10:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 2,
+        "projectedNextReduction": {
+          "estimatedAt": "2027-01-30T10:00:00Z",
+          "targetRating": 0
+        }
+      },
+      "acceptanceRationale": "We accepted it. We also did not. Pick the one you like."
+    }
+  ]
+}

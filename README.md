@@ -1,82 +1,205 @@
 # OSCAL Swiss Army Knife
 
-A command-line interface (CLI) tool for analyzing and manipulating OSCAL (Open Security Controls Assessment Language) formatted data along with associated machine-generated security data.
+A command-line tool that reads federal security compliance files and says what they show. It works on
+two kinds of input:
 
-## Prerequisites
+- **FedRAMP vulnerability files** (VDT, AVI and MRH, in JSON): are they valid, do they agree with each
+  other, and is anything late or risky?
+- **OSCAL files and Nessus scans**: what did the scan find, what belongs in the POA&M, and what goes in
+  the monthly report?
 
-- Python 3.9 or later
-- Git
+It runs offline and never changes its input files.
 
-The tool itself uses only the Python standard library. `pytest` is needed only to run the tests.
+## Quick Start
 
-## Installation
+You need Python 3.9 or later. There is nothing else to install.
 
 ```bash
-git clone https://github.com/path/to/repo
+git clone https://github.com/sam-aydlette/oscal-swiss-army-knife.git
 cd oscal-swiss-army-knife
+python3 main.py status docs/templates/fedramp/class-b-pigeon-post/vdt.json docs/templates/fedramp/class-b-pigeon-post/avi.json docs/templates/fedramp/class-b-pigeon-post/mrh.json --class b
 ```
 
-To run the tests:
+The last line of output should be `All clear.` On Windows, use `python` in place of `python3`.
+
+## Which Command to Use
+
+Run every command from the top folder of the repository, as `python3 main.py <command> ...`.
+
+| You want to know | You have | Command |
+|------------------|----------|---------|
+| Are my FedRAMP vulnerability files in order? **Start here.** | VDT, AVI and MRH | `status` |
+| Exactly which fields break FedRAMP's schema? | Any of VDT, AVI, MRH | `check` |
+| What is each vulnerability, and why does it need a look? | Any of VDT, AVI, MRH | `explain` |
+| What hosts, open ports and findings are in a scan? | Nessus scan | `portscheck` |
+| Which POA&M items does a scan call for, and when are they due? | OSCAL POA&M and Nessus scan | `generate-poam` |
+| How do the inventory, POA&M and scan compare this month? | OSCAL SSP, OSCAL POA&M and Nessus scan | `monthly-report` |
+
+## Commands for FedRAMP Vulnerability Files
+
+These commands take one or more files in any order, and work out which file is which from its contents.
+
+| File | What it holds | Top-level fields that identify it |
+|------|---------------|-----------------------------------|
+| VDT, Vulnerability Detail Report | Vulnerabilities with activity in the period, except accepted ones | `vulnerabilities`, `reportPeriod` |
+| AVI, Accepted Vulnerability Info | Accepted vulnerabilities with activity in the period, and why they were accepted | `acceptedVulnerabilities`, `reportPeriod` |
+| MRH, Historical Activity | A snapshot of all active and accepted vulnerabilities | `activeVulnerabilities`, `acceptedVulnerabilities`, `generatedAt` |
+
+`--class` is the service's FedRAMP Certification class: `a`, `b`, `c` or `d`. The three files don't state
+it. Look for `certificationClass` in the service's Certification Package Overview, or ask the provider.
+Don't guess, because it changes which items count as late.
+
+### `status`: is everything in order?
 
 ```bash
-python -m venv env
-source env/bin/activate  # On Unix/macOS
-env\Scripts\activate     # On Windows
-pip install -r requirements.txt
-python -m pytest
+python3 main.py status vdt.json avi.json mrh.json --class c
 ```
 
-## Usage
+- **Files:** at most one of each kind. Give all three for a full answer.
+- **`--class`:** optional, but deadlines aren't fully checked without it.
+- **Output:** a summary, one line per check, then a verdict:
+
+```
+https://notaspreadsheet.example/fedramp/overview.json
+As of 2026-12-15: 5 open, 2 accepted, 1 closed
+
+OK    Format     VDT, AVI, MRH follow FedRAMP's schemas
+OK    Matching   The files agree with each other
+LOOK  Deadlines  1 marked overdue by the provider: DNAS-101
+                 3 late but not marked overdue: DNAS-102, DNAS-007, DNAS-105
+LOOK  Risk       2 may be reportable as incidents: DNAS-104, DNAS-101
+                 1 accepted above N2: DNAS-042
+                 1 open more than 192 days, so must be marked accepted: DNAS-007
+OK    Details    Every evaluated vulnerability has its details
+
+Needs a look: deadlines, risk. Run explain for the details.
+```
+
+Each check gets `OK`, `LOOK` (something needs a look) or `SKIP` (not fully checked):
+
+| Check | `OK` means |
+|-------|------------|
+| Format | Every file follows FedRAMP's schema |
+| Matching | All three files were given, describe the same package and agree with each other |
+| Deadlines | Nothing is overdue, past its planned date or planned for after the recommended date |
+| Risk | No possible incidents, no accepted vulnerabilities above N2 and nothing open more than 192 days after evaluation |
+| Details | Every evaluated or accepted vulnerability has the details needed to judge it |
+
+The verdict is one of these:
+
+| Verdict | Meaning | What to do next |
+|---------|---------|-----------------|
+| `All clear.` | All five checks are `OK` | Nothing |
+| `Needs a look: ...` | At least one check is `LOOK` | If format is named, run `check`. Otherwise run `explain`. |
+| `No problems found, but not everything was checked.` | Nothing is `LOOK`, but something is `SKIP` | Add the missing files or `--class` |
+
+An old history file adds a note after the verdict but doesn't change it.
+
+### `check`: what breaks the schema?
 
 ```bash
-python main.py <command> [options]
+python3 main.py check vdt.json
 ```
 
-### Available Commands
+- **Files:** one or more, including several of the same kind.
+- **Output:** for each file, `valid` or the number of problems, then one line per problem with its place in
+  the file. Items in a list count from 0, so `/vulnerabilities/1/currentRating` is the second
+  vulnerability.
 
-| Command | Description | Required Files |
-|---------|-------------|----------------|
-| `portscheck` | Summarizes hosts, open ports and findings in a scan | Scan (.nessus or .xml) |
-| `generate-poam` | Lists the POA&M items a scan's findings call for, with deadlines | POA&M (.json), Scan (.nessus or .xml) |
-| `monthly-report` | Writes a monthly report comparing the SSP inventory, the POA&M and a scan | SSP (.json), POA&M (.json), Scan (.nessus or .xml) |
+`check` looks only at format. A valid file can still hold late or contradictory items, so use `status` too.
 
-Examples:
+### `explain`: what do the files say?
 
 ```bash
-python main.py portscheck --scan results.xml      # or: python main.py portscheck results.xml
-python main.py generate-poam --poam poam.json --scan results.xml
-python main.py monthly-report --ssp ssp.json --poam poam.json --scan results.xml
+python3 main.py explain vdt.json avi.json mrh.json --class c
 ```
 
-The files in `docs/templates/` are a matching set for trying the commands:
+- **Files:** at most one of each kind. Every file must pass `check` first.
+- **`--class`:** optional. Without it, FedRAMP's recommended dates are left out.
+- **Output:** plain text under these headings, leaving out any that are empty except the first: Look at
+  first, Other open vulnerabilities, Other accepted vulnerabilities, Closed, Changed, In the history but
+  with no activity in the report, Differences between the files, Missing details.
+
+### Sample files
+
+[`docs/templates/fedramp/`](docs/templates/fedramp/README.md) has seven made-up services to try, covering
+Class A to Class D, files that disagree and files that are invalid. Its README says what each should show.
+
+## Commands for OSCAL Files and Scans
+
+Each file is named by its own option:
+
+| Option | File |
+|--------|------|
+| `--scan` | Nessus v2 export (`.nessus` or `.xml`) |
+| `--poam` | OSCAL POA&M (`.json`) |
+| `--ssp` | OSCAL System Security Plan (`.json`) |
+
+| Command | Required options | Result |
+|---------|------------------|--------|
+| `portscheck` | `--scan` | Prints hosts, open ports and findings |
+| `generate-poam` | `--poam`, `--scan` | Prints the new POA&M items with deadlines. Doesn't change the POA&M file. |
+| `monthly-report` | `--ssp`, `--poam`, `--scan` | Writes `reports/monthly_report_YYYYMM.md` in the current folder |
+
+These run as written, on the sample files:
 
 ```bash
-python main.py monthly-report --ssp docs/templates/ifa_ssp_example.json \
-    --poam docs/templates/ifa_poam_example.json --scan docs/templates/scan_example.xml
+python3 main.py portscheck --scan docs/templates/scan_example.xml
+python3 main.py generate-poam --poam docs/templates/ifa_poam_example.json --scan docs/templates/scan_example.xml
+python3 main.py monthly-report --ssp docs/templates/ifa_ssp_example.json --poam docs/templates/ifa_poam_example.json --scan docs/templates/scan_example.xml
 ```
 
-The SSP and POA&M are the NIST OSCAL "IFA GoodRead" examples. `scan_example.xml` is a hand-written
-scan of that system in the Nessus v2 export layout, not the output of a real scan. A real export, from
-an unrelated system, is kept in `tests/fixtures/` for the tests.
+The SSP and POA&M are the NIST OSCAL "IFA GoodRead" examples. `scan_example.xml` is a hand-written scan of
+that system, not the output of a real scan. `ssp_example_2.json` is an SSP for a different system, whose one
+inventory item is identified only by an asset-id.
 
-`ssp_example_2.json` is a second SSP, for a different system, whose one inventory item is identified
-only by an asset-id. It is there to try the tool on an SSP with a different shape.
+## Exit Codes and Errors
 
-`generate-poam` prints the items; it does not change the POA&M file. `monthly-report` writes
-`reports/monthly_report_YYYYMM.md` in the current directory.
+| Exit code | Meaning |
+|-----------|---------|
+| 0 | The command worked. For `check`, every file is valid. For `status`, the verdict is `All clear.` |
+| 1 | An error, a file that fails `check`, or any other `status` verdict |
+| 2 | The command line is wrong, such as an unknown command or option |
 
-The exit code is 0 on success and 1 on any error.
+- Results go to standard output and log messages go to standard error.
+- An error prints a line starting with `Error:` on standard output. That tells an error apart from a
+  `status` verdict or a `check` result that also exits with 1.
+- `explain` exits with 0 even when it finds late or risky items. To gate a script, use `status`.
+- `--debug` adds detail to the log messages.
 
-### Options
+| Error | Fix |
+|-------|-----|
+| `... is not a FedRAMP VDT, AVI or MRH file` | Check that it has the top-level fields listed above |
+| `... doesn't match the VDT schema` | Run `check` on the file and fix each problem |
+| `... takes at most one file of each kind` | Run the command once per set of files |
+| `Missing required file argument` | Add the option it names |
 
-- `--debug`: Enable debug logging
-- `--ssp`: Path to System Security Plan file (OSCAL JSON)
-- `--poam`: Path to POA&M file (OSCAL JSON)
-- `--scan`: Path to scan results file (Nessus v2 export, `.nessus` or `.xml`)
+## How FedRAMP Files Are Judged
 
-### Rules the Tool Applies
+The rules come from the FedRAMP Consolidated Rules for 2026, release 2026.11.02.01, and are defined once, in
+`core/ver.py`. The schemas are unmodified copies of FedRAMP's files dated 2026-06-24, kept in `core/schemas/`.
+[FedRAMP's validator](https://www.fedramp.gov/schemas/validator/) does the same job as `check` in a browser.
 
-These rules are defined once, in `core/utils.py`, and every command uses them.
+- **N-ratings** run from N0 (extremely unlikely to affect agencies) to N5 (debilitating to more than one
+  agency).
+- **Files are joined** on the provider's tracking ID. When they differ, the newest file is used and the
+  difference is listed.
+- **Deadlines are judged as of the newest file's date**, not today.
+- **Recommended dates** count from detection to evaluation (VER-TFR-EVU), then from evaluation to a lower
+  N-rating (VDR-TFR-PVR). These are SHOULD rules. The second count uses the current N-rating and doesn't
+  restart after a reduction.
+- **Possible incidents** are likely exploitable vulnerabilities that are internet-reachable and above N3
+  (VER-TFR-IRI), or not internet-reachable and N5 (VER-TFR-NRI).
+- **Open more than 192 days after evaluation** means it must be categorized as accepted (VER-TFR-MAV).
+- **"Partially Mitigated" counts as open**, because FedRAMP defines it as still detected and still
+  exploitable.
+- **Known exploited vulnerabilities aren't identified**, because the files have no field for them. An
+  `All clear.` doesn't rule them out.
+
+## How Scans and POA&Ms Are Judged
+
+These rules are defined once, in `core/utils.py`, and `portscheck`, `generate-poam` and `monthly-report` use
+them.
 
 **Severity follows a fixed order of precedence.** Each finding's severity comes from the first of
 these that it has:
@@ -139,6 +262,17 @@ a current Nessus version. Two points in particular are unconfirmed:
 
 ## Development Guide
 
+### Running the Tests
+
+`pytest` is the only dependency, and only the tests need it.
+
+```bash
+python3 -m venv env
+source env/bin/activate     # On Windows: env\Scripts\activate
+pip install -r requirements.txt
+python -m pytest
+```
+
 ### Architecture Overview
 
 The tool uses an object-oriented architecture with these key components:
@@ -165,6 +299,10 @@ The tool uses an object-oriented architecture with these key components:
    - Provides help documentation
 
 ### Adding New Commands
+
+The next sections cover commands that take OSCAL files or scans. A command for VDT, AVI and MRH files uses
+`VulnerabilityCommand` in main.py instead, and its function takes a list of `Document` objects from
+`core/ver.py`. `commands/check.py` is the shortest example.
 
 #### 1. Create Command Module
 

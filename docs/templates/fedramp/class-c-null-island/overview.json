@@ -1,0 +1,57 @@
+{
+  "serviceIdentification": {
+    "providerName": "Null Island Geospatial",
+    "serviceName": "Zero Zero Maps",
+    "serviceAcronym": "NULL",
+    "serviceDescription": "Maps of the point at 0°N 0°E, where every badly entered address ends up. Population: one weather buoy.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "C",
+    "fedRampPackageId": "Null Island Geospatial NULL",
+    "website": "https://nullisland.example/",
+    "logo": "https://nullisland.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Government-Only Cloud",
+    "businessCategory": [
+      "Research"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://nullisland.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@nullisland.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@nullisland.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@nullisland.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Nobody & Sons",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Zero Zero Maps",
+      "serviceDescription": "One map"
+    }
+  ]
+}

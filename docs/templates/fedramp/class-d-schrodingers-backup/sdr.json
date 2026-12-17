@@ -1,0 +1,100 @@
+{
+  "certificationPackageOverviewUri": "https://schrodinger.example/fedramp/overview.json",
+  "metadata": {
+    "version": "9.0.0",
+    "lastUpdated": "2026-12-15T17:00:00Z",
+    "updateSource": "The cat, walking across the keyboard"
+  },
+  "portsAndProtocols": [
+    {
+      "serviceName": "Restore API",
+      "portNumber": "443",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Observes a backup"
+    },
+    {
+      "serviceName": "Cat flap",
+      "portNumber": "9000",
+      "transportProtocol": "TCP",
+      "encryption": "TLS 1.3",
+      "purpose": "Tape robot control"
+    }
+  ],
+  "securityControls": [
+    {
+      "controlId": "CP-9",
+      "controlImplementationStatus": "Implemented",
+      "controlImplementationDescription": "Backups are taken hourly. Their state is recorded as 'yes'."
+    },
+    {
+      "controlId": "CP-10",
+      "controlImplementationStatus": "Implemented",
+      "controlImplementationDescription": "Restores are tested monthly by a person who is told the result gently."
+    },
+    {
+      "controlId": "IA-2",
+      "controlImplementationStatus": "Partially Implemented",
+      "controlImplementationDescription": "The restore tool should require phishing-resistant MFA. It currently accepts purring (CAT-8)."
+    },
+    {
+      "controlId": "PE-3",
+      "controlImplementationStatus": "Implemented",
+      "controlImplementationDescription": "The server room is locked. The cat has its own badge."
+    }
+  ],
+  "fedRampRequirements": [
+    {
+      "frrID": "VDR-TFR-PVR",
+      "frrImplementationStatus": "Partially Implemented",
+      "frrImplementation": [
+        "CAT-8 is past its one-day Class D timeframe. CAT-9 is still inside its 12-hour timeframe."
+      ],
+      "frrValidation": [
+        "Due times are tracked by the hour, because days are too long at Class D."
+      ],
+      "frrAssessment": [
+        "Recalculated both due times while they were running out."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-IRI",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "CAT-9 is being treated as a reportable incident until it is reduced to N3 or below."
+      ],
+      "frrValidation": [
+        "The incident channel is open. So, unfortunately, is the box."
+      ],
+      "frrAssessment": [
+        "Observed the incident call. The cat attended."
+      ]
+    },
+    {
+      "frrID": "VER-TFR-NRI",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "CAT-8 is being treated as a reportable incident until it is reduced to N4 or below."
+      ],
+      "frrValidation": [
+        "Joined to the same incident call."
+      ],
+      "frrAssessment": [
+        "Confirmed."
+      ]
+    },
+    {
+      "frrID": "VER-RPT-AVI",
+      "frrImplementationStatus": "Implemented",
+      "frrImplementation": [
+        "CAT-1 is accepted because it can't be fixed within this universe."
+      ],
+      "frrValidation": [
+        "Reviewed yearly, without looking."
+      ],
+      "frrAssessment": [
+        "Did not look."
+      ]
+    }
+  ]
+}

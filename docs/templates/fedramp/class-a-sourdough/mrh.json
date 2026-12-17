@@ -1,0 +1,35 @@
+{
+  "certificationPackageOverviewUri": "https://crumb.example/fedramp/overview.json",
+  "generatedAt": "2026-11-16T06:00:00Z",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "DOUGH-1",
+      "detection": {
+        "detectedAt": "2026-11-04T08:00:00Z",
+        "detectionSource": "Configuration review"
+      },
+      "vulnerabilityDescription": "Kitchen display for the starter named Doughlores still uses the default PIN 0000",
+      "potentialAgencyImpact": "Someone in the bakery could rename Doughlores.",
+      "evaluationCompletedAt": "2026-11-06T08:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 1,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-20T08:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      }
+    },
+    {
+      "providerTrackingId": "DOUGH-2",
+      "detection": {
+        "detectedAt": "2026-11-10T08:00:00Z",
+        "detectionSource": "Dependency scan"
+      },
+      "vulnerabilityDescription": "The proofing timer library is stale (the software, not the bread)"
+    }
+  ],
+  "acceptedVulnerabilities": []
+}

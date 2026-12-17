@@ -1,0 +1,61 @@
+{
+  "serviceIdentification": {
+    "providerName": "Crumb Clouds",
+    "serviceName": "Levain-as-a-Service",
+    "serviceAcronym": "LAAS",
+    "serviceDescription": "Monitors federal cafeteria sourdough starters around the clock. Feeds them, too.",
+    "certificationType": "20x",
+    "certificationPath": "Program",
+    "certificationClass": "A",
+    "fedRampPackageId": "Crumb Clouds LAAS",
+    "website": "https://crumb.example/",
+    "logo": "https://crumb.example/logo.png"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Public Cloud",
+    "businessCategory": [
+      "Operations Management"
+    ],
+    "trustCenter": {
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://crumb.example/trust",
+      "repositoryDescription": "Certification data for agencies",
+      "authenticationRequired": true,
+      "accessRequestInstructions": "Email trust@crumb.example. Saying please is not required but is logged."
+    },
+    "nextOngoingCertificationReportDate": "2027-01-15"
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "Security Team",
+      "contactEmail": "security@crumb.example",
+      "contactPhone": "202-555-0142"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "Sales Team",
+      "contactEmail": "sales@crumb.example",
+      "contactPhone": "202-555-0199"
+    }
+  ],
+  "assessor": {
+    "name": "Trust But Verify LLP",
+    "assessorID": "000000"
+  },
+  "certifiedServices": [
+    {
+      "serviceName": "Levain Monitor",
+      "serviceDescription": "Counts bubbles"
+    },
+    {
+      "serviceName": "Crumb Analytics",
+      "serviceDescription": "Explains the bubbles"
+    }
+  ]
+}

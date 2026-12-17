@@ -1,0 +1,117 @@
+{
+  "certificationPackageOverviewUri": "https://schrodinger.example/fedramp/overview.json",
+  "generatedAt": "2026-12-15T18:00:00Z",
+  "activeVulnerabilities": [
+    {
+      "providerTrackingId": "CAT-9",
+      "detection": {
+        "detectedAt": "2026-12-15T07:00:00Z",
+        "detectionSource": "Intrusion detection alert"
+      },
+      "vulnerabilityDescription": "The box can be opened remotely, which collapses every backup into one state",
+      "potentialAgencyImpact": "Agencies could learn whether their backups work before they are ready.",
+      "evaluationCompletedAt": "2026-12-15T10:00:00Z",
+      "isInternetReachable": true,
+      "isLikelyExploitable": true,
+      "currentRating": 5,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-15T21:00:00Z",
+        "targetRating": 3
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      },
+      "supplementaryRiskInformation": "Agencies should not look directly at their backups until this is fixed."
+    },
+    {
+      "providerTrackingId": "CAT-8",
+      "detection": {
+        "detectedAt": "2026-12-13T12:00:00Z",
+        "detectionSource": "Penetration test"
+      },
+      "vulnerabilityDescription": "Restore tool trusts any request that purrs",
+      "evaluationCompletedAt": "2026-12-14T12:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 5,
+      "projectedNextReduction": {
+        "estimatedAt": "2026-12-16T12:00:00Z",
+        "targetRating": 2
+      },
+      "overdueStatus": {
+        "isOverdue": true,
+        "explanation": "The fix is both deployed and not deployed. The team is checking."
+      }
+    },
+    {
+      "providerTrackingId": "CAT-7",
+      "detection": {
+        "detectedAt": "2026-12-14T16:30:00+05:30",
+        "detectionSource": "Authenticated scan"
+      },
+      "vulnerabilityDescription": "Laser pointer driver is out of date on the robot that moves the tapes"
+    },
+    {
+      "providerTrackingId": "CAT-6",
+      "detection": {
+        "detectedAt": "2026-12-08T12:00:00Z",
+        "detectionSource": "Container image scan"
+      },
+      "vulnerabilityDescription": "Scratch space is readable by neighboring jobs",
+      "evaluationCompletedAt": "2026-12-09T12:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": true,
+      "currentRating": 4,
+      "projectedNextReduction": {
+        "estimatedAt": "2027-01-10T12:00:00Z",
+        "targetRating": 0
+      },
+      "overdueStatus": {
+        "isOverdue": false
+      },
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-12-12T12:00:00Z",
+          "rating": 2
+        }
+      ]
+    },
+    {
+      "providerTrackingId": "CAT-5",
+      "detection": {
+        "detectedAt": "2026-12-09T12:00:00Z",
+        "detectionSource": "Physical inspection"
+      },
+      "vulnerabilityDescription": "Category 5 cable has been chewed",
+      "evaluationCompletedAt": "2026-12-10T12:00:00Z",
+      "isInternetReachable": false,
+      "isLikelyExploitable": false,
+      "currentRating": 2,
+      "painReductionEvents": [
+        {
+          "reducedAt": "2026-12-11T12:00:00Z",
+          "rating": 0
+        }
+      ],
+      "finalDisposition": "Remediated"
+    }
+  ],
+  "acceptedVulnerabilities": [
+    {
+      "vulnerabilityDetail": {
+        "providerTrackingId": "CAT-1",
+        "detection": {
+          "detectedAt": "2026-05-04T12:00:00Z",
+          "detectionSource": "Design review"
+        },
+        "vulnerabilityDescription": "Checking whether a backup is intact may change whether it is intact",
+        "evaluationCompletedAt": "2026-05-05T12:00:00Z",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "currentRating": 3,
+        "supplementaryRiskInformation": "Agencies should keep a second copy and not look at it."
+      },
+      "acceptanceRationale": "This is how the universe works. A ticket has been opened with the universe."
+    }
+  ]
+}
